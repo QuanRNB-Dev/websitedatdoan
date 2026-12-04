@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Burger",
+    "slug": "burger",
+    "icon": "🍔",
+    "sort_order": 1
+  },
+  {
+    "name": "Gà rán & Nuggets",
+    "slug": "ga-ran",
+    "icon": "🍗",
+    "sort_order": 2
+  },
+  {
+    "name": "Khoai & Món phụ",
+    "slug": "mon-phu",
+    "icon": "🍟",
+    "sort_order": 3
+  },
+  {
+    "name": "Đồ uống",
+    "slug": "do-uong",
+    "icon": "🥤",
+    "sort_order": 4
+  },
+  {
+    "name": "Tráng miệng",
+    "slug": "trang-mieng",
+    "icon": "🍦",
+    "sort_order": 5
+  },
+  {
+    "name": "Combo tiết kiệm",
+    "slug": "combo",
+    "icon": "🍱",
+    "sort_order": 6
+  }
+]

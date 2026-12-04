@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản trị - Mã giảm giá</title>
+
+    <link rel="icon" href="../../assets/images/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../css/main.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+  </head>
+
+  <body>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="brand">
+          <img src="../../assets/images/logo.svg" alt="" />
+          <div>
+            <strong>McDonald's</strong>
+            <small>Trang quản trị</small>
+          </div>
+        </div>
+        <nav class="admin-nav">
+          <div class="nav-group">Tổng quan</div>
+          <a href="../admin/dashboard.html"><i class="fa-solid fa-gauge-high"></i> Bảng điều khiển</a>
+          <div class="nav-group">Bán hàng</div>
+          <a href="../staff/orders.html"><i class="fa-solid fa-clipboard-check"></i> Đơn hàng</a>
+          <a href="../admin/promotions.html" class="active"><i class="fa-solid fa-ticket"></i> Mã giảm giá</a>
+          <div class="nav-group">Thực đơn</div>
+          <a href="../admin/products.html"><i class="fa-solid fa-burger"></i> Món ăn</a>
+          <a href="../admin/categories.html"><i class="fa-solid fa-layer-group"></i> Danh mục</a>
+          <div class="nav-group">Hệ thống</div>
+          <a href="../admin/customers.html"><i class="fa-solid fa-users"></i> Tài khoản</a>
+          <a href="../admin/store.html"><i class="fa-solid fa-store"></i> Cửa hàng</a>
+          <a href="../index.html"><i class="fa-solid fa-arrow-left"></i> Về trang bán hàng</a>
+        </nav>
+      </aside>
+
+      <main class="admin-main">
+        <div class="admin-topbar">
+          <div>
+            <h1 class="page-title mb-0">Mã giảm giá</h1>
+            <p class="page-subtitle mb-0">Tạo và quản lý mã giảm giá áp dụng cho đơn hàng.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addPromotionButton">
+            <i class="fa-solid fa-plus"></i> Thêm mã giảm giá
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã</th>
+                  <th>Mô tả</th>
+                  <th>Mức giảm</th>
+                  <th class="num">Đơn tối thiểu</th>
+                  <th>Hiệu lực</th>
+                  <th class="num">Đã dùng</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="promotionTableBody">
+                <tr><td colspan="8" class="loading-text">Đang tải...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-backdrop" id="promotionModal" hidden>
+          <div class="modal" role="dialog" aria-modal="true">
+            <h3>Thêm mã giảm giá</h3>
+            <form id="promotionForm">
+              <p class="form-error" id="promotionError"></p>
+              <div class="field">
+                <label for="promoCode">Mã giảm giá *</label>
+                <input type="text" id="promoCode" placeholder="VD: GIAM20K" style="text-transform: uppercase" />
+                <p class="field-hint">Chỉ gồm chữ in hoa và số, dài 3-30 ký tự.</p>
+              </div>
+              <div class="field">
+                <label for="promoDescription">Mô tả</label>
+                <input type="text" id="promoDescription" placeholder="Giảm 20.000đ cho đơn từ 150.000đ" />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="promoType">Hình thức giảm *</label>
+                  <select id="promoType">
+                    <option value="percent">Theo phần trăm (%)</option>
+                    <option value="fixed">Số tiền cố định (VND)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="promoValue">Giá trị giảm *</label>
+                  <input type="number" id="promoValue" min="1" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="promoMinOrder">Đơn tối thiểu (VND)</label>
+                  <input type="number" id="promoMinOrder" min="0" step="1000" value="0" />
+                </div>
+                <div class="field">
+                  <label for="promoMaxDiscount">Giảm tối đa (VND)</label>
+                  <input type="number" id="promoMaxDiscount" min="0" step="1000" />
+                  <p class="field-hint">Dùng khi giảm theo phần trăm.</p>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="promoStart">Bắt đầu *</label>
+                  <input type="datetime-local" id="promoStart" />
+                </div>
+                <div class="field">
+                  <label for="promoEnd">Kết thúc *</label>
+                  <input type="datetime-local" id="promoEnd" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="promoLimit">Giới hạn lượt dùng</label>
+                <input type="number" id="promoLimit" min="1" placeholder="Để trống nếu không giới hạn" />
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="cancelPromotion">Hủy</button>
+                <button type="submit" class="btn btn-primary">Lưu</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <script src="../../js/api.js"></script>
+    <script src="../../js/cart.js"></script>
+    <script src="../../js/layout.js"></script>
+    <script src="../../js/admin-promotions.js"></script>
+  </body>
+</html>

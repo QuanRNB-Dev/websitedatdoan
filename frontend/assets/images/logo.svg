@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Logo cửa hàng">
+  <circle cx="32" cy="32" r="30" fill="#FFF3E0"/>
+  <path d="M14 26c0-8 8-14 18-14s18 6 18 14z" fill="#E8A33D"/>
+  <rect x="13" y="28" width="38" height="5" rx="2.5" fill="#7BAE4E"/>
+  <rect x="13" y="34" width="38" height="6" rx="3" fill="#B4541F"/>
+  <path d="M14 42h36c0 6-8 10-18 10s-18-4-18-10z" fill="#E8A33D"/>
+</svg>

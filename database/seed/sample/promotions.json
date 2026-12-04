@@ -1,0 +1,35 @@
+[
+  {
+    "code": "WELCOME10",
+    "description": "Giảm 10% cho đơn từ 100.000đ (tối đa 30.000đ)",
+    "discount_type": "percent",
+    "discount_value": 10,
+    "min_order": 100000,
+    "max_discount": 30000,
+    "starts_at": "2026-01-01 00:00:00",
+    "ends_at": "2027-12-31 23:59:59",
+    "usage_limit": null
+  },
+  {
+    "code": "GIAM20K",
+    "description": "Giảm 20.000đ cho đơn từ 150.000đ",
+    "discount_type": "fixed",
+    "discount_value": 20000,
+    "min_order": 150000,
+    "max_discount": null,
+    "starts_at": "2026-01-01 00:00:00",
+    "ends_at": "2027-12-31 23:59:59",
+    "usage_limit": 500
+  },
+  {
+    "code": "FREESHIP",
+    "description": "Giảm 15.000đ (bằng phí giao hàng) cho đơn từ 200.000đ",
+    "discount_type": "fixed",
+    "discount_value": 15000,
+    "min_order": 200000,
+    "max_discount": null,
+    "starts_at": "2026-01-01 00:00:00",
+    "ends_at": "2027-12-31 23:59:59",
+    "usage_limit": null
+  }
+]

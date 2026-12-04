@@ -1,0 +1,32 @@
+# Cấu hình deploy lên Render (https://render.com) - New > Blueprint > chọn repo này.
+# Các biến có "sync: false" sẽ được Render hỏi khi tạo dịch vụ.
+services:
+  - type: web
+    name: website-dat-do-an
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_SECONDS
+        value: "604800"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SSL_CA
+        sync: false

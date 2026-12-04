@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>McDonald's - Xử lý đơn hàng</title>
+
+    <link rel="icon" href="../../assets/images/logo.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="../../css/main.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- ================= HEADER ================= -->
+      <header class="header">
+        <a href="../index.html" class="logo">
+          <span class="logo-icon">
+            <img src="../../assets/images/logo.svg" alt="" width="40" height="40" />
+          </span>
+          <div class="logo-text">
+            <h2>McDonald's</h2>
+            <span>Order Your Food</span>
+          </div>
+        </a>
+
+        <nav class="navbar">
+          <a href="../index.html"><i class="fa-solid fa-house"></i> Trang chủ</a>
+          <a href="../menu.html">Thực đơn</a>
+          <a href="../menu.html?onSale=1">Ưu đãi</a>
+          <a href="../contact.html">Liên hệ</a>
+        </nav>
+
+        <div class="header-right">
+          <form class="search-box" id="headerSearchForm" role="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="headerSearch" placeholder="Tìm kiếm món ăn..."
+                   aria-label="Tìm kiếm món ăn" />
+          </form>
+
+          <a href="../cart.html" class="cart" id="cartButton" aria-label="Giỏ hàng">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span id="cartCount">0</span>
+          </a>
+
+          <div id="authArea" class="auth-area">
+            <a href="../login.html" class="login-btn">Đăng nhập</a>
+            <a href="../register.html" class="register-btn">Đăng ký</a>
+          </div>
+        </div>
+      </header>
+      <section class="page-wrap">
+        <div class="flex-between" style="margin-bottom: 18px">
+          <div>
+            <h1 class="page-title mb-0">Xử lý đơn hàng</h1>
+            <p class="page-subtitle mb-0">Tiếp nhận, xác nhận và cập nhật trạng thái đơn hàng.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="refreshButton">
+            <i class="fa-solid fa-rotate"></i> Tải lại
+          </button>
+        </div>
+
+        <div class="stat-grid" id="summaryGrid"></div>
+
+        <div class="card">
+          <form class="filter-bar" id="filterForm">
+            <input type="search" id="filterKeyword" placeholder="Mã đơn, tên hoặc SĐT khách..." />
+            <select id="filterStatus">
+              <option value="">Tất cả trạng thái</option>
+              <option value="pending">Chờ xác nhận</option>
+              <option value="preparing">Đang chế biến</option>
+              <option value="delivering">Đang giao</option>
+              <option value="completed">Hoàn thành</option>
+              <option value="cancelled">Đã hủy</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Tìm kiếm</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="resetFilter">Xóa lọc</button>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã đơn</th>
+                  <th>Khách hàng</th>
+                  <th>Ngày đặt</th>
+                  <th class="num">Tổng tiền</th>
+                  <th>Thanh toán</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="orderTableBody">
+                <tr><td colspan="7" class="loading-text">Đang tải đơn hàng...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </section>
+
+      <div class="modal-backdrop" id="orderModal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          <div id="modalContent"></div>
+        </div>
+      </div>
+      <!-- ================= FOOTER ================= -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-col">
+            <h4>McDonald's</h4>
+            <p id="footerAddress">Đang tải thông tin cửa hàng...</p>
+            <p id="footerContact"></p>
+            <p id="footerHours"></p>
+          </div>
+          <div class="footer-col">
+            <h4>Liên kết</h4>
+            <a href="../menu.html">Thực đơn</a>
+            <a href="../menu.html?onSale=1">Ưu đãi</a>
+            <a href="../orders.html">Đơn hàng của tôi</a>
+            <a href="../contact.html">Liên hệ</a>
+          </div>
+          <div class="footer-col">
+            <h4>Hỗ trợ</h4>
+            <a href="../contact.html">Câu hỏi thường gặp</a>
+            <a href="../contact.html">Chính sách giao hàng</a>
+            <a href="../contact.html">Điều khoản sử dụng</a>
+          </div>
+        </div>
+        <p class="footer-note">
+          Bài tập môn Phát triển dự án CNTT. Dữ liệu món ăn và giá là số liệu minh họa.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../../js/api.js"></script>
+    <script src="../../js/cart.js"></script>
+    <script src="../../js/layout.js"></script>
+    <script src="../../js/staff-orders.js"></script>
+  </body>
+</html>

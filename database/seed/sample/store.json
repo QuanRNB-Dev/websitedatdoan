@@ -1,0 +1,11 @@
+{
+  "name": "McDonald's Hà Nội (dữ liệu mẫu)",
+  "logo_url": "/assets/images/logo.svg",
+  "address": "Số 1 Phố Mẫu, Quận Mẫu, Hà Nội",
+  "phone": "0240000000",
+  "email": "store@example.com",
+  "open_time": "07:00:00",
+  "close_time": "22:00:00",
+  "delivery_fee": 15000,
+  "is_open": true
+}

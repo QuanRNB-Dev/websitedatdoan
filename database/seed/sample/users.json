@@ -1,0 +1,30 @@
+[
+  {
+    "full_name": "Quản trị viên Mẫu",
+    "email": "admin@example.com",
+    "phone": "0900000001",
+    "password": "Admin12345",
+    "role": "admin"
+  },
+  {
+    "full_name": "Nhân viên Mẫu",
+    "email": "staff@example.com",
+    "phone": "0900000002",
+    "password": "Staff12345",
+    "role": "staff"
+  },
+  {
+    "full_name": "Nguyễn Văn An",
+    "email": "an.nguyen@example.com",
+    "phone": "0900000003",
+    "password": "Khachhang123",
+    "role": "customer"
+  },
+  {
+    "full_name": "Trần Thị Bình",
+    "email": "binh.tran@example.com",
+    "phone": "0900000004",
+    "password": "Khachhang123",
+    "role": "customer"
+  }
+]

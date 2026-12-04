@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Bánh táo nướng">
+  <rect width="400" height="300" fill="#FCE7F3"/>
+  <circle cx="200" cy="128" r="56" fill="#ffffff" opacity="0.8"/>
+  <text x="200" y="146" font-family="Nunito, Arial, sans-serif" font-size="44" font-weight="800"
+        fill="#BE185D" text-anchor="middle">BT</text>
+  <text x="200" y="212" font-family="Nunito, Arial, sans-serif" font-size="18" font-weight="700"
+        fill="#BE185D" text-anchor="middle">Bánh táo nướng</text>
+  <text x="200" y="236" font-family="Nunito, Arial, sans-serif" font-size="12"
+        fill="#BE185D" opacity="0.6" text-anchor="middle">Ảnh minh họa</text>
+</svg>

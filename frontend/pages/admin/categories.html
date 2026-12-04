@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản trị - Danh mục</title>
+
+    <link rel="icon" href="../../assets/images/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../css/main.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+  </head>
+
+  <body>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="brand">
+          <img src="../../assets/images/logo.svg" alt="" />
+          <div>
+            <strong>McDonald's</strong>
+            <small>Trang quản trị</small>
+          </div>
+        </div>
+        <nav class="admin-nav">
+          <div class="nav-group">Tổng quan</div>
+          <a href="../admin/dashboard.html"><i class="fa-solid fa-gauge-high"></i> Bảng điều khiển</a>
+          <div class="nav-group">Bán hàng</div>
+          <a href="../staff/orders.html"><i class="fa-solid fa-clipboard-check"></i> Đơn hàng</a>
+          <a href="../admin/promotions.html"><i class="fa-solid fa-ticket"></i> Mã giảm giá</a>
+          <div class="nav-group">Thực đơn</div>
+          <a href="../admin/products.html"><i class="fa-solid fa-burger"></i> Món ăn</a>
+          <a href="../admin/categories.html" class="active"><i class="fa-solid fa-layer-group"></i> Danh mục</a>
+          <div class="nav-group">Hệ thống</div>
+          <a href="../admin/customers.html"><i class="fa-solid fa-users"></i> Tài khoản</a>
+          <a href="../admin/store.html"><i class="fa-solid fa-store"></i> Cửa hàng</a>
+          <a href="../index.html"><i class="fa-solid fa-arrow-left"></i> Về trang bán hàng</a>
+        </nav>
+      </aside>
+
+      <main class="admin-main">
+        <div class="admin-topbar">
+          <div>
+            <h1 class="page-title mb-0">Quản lý danh mục</h1>
+            <p class="page-subtitle mb-0">Nhóm các món ăn theo danh mục hiển thị trên thực đơn.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addCategoryButton">
+            <i class="fa-solid fa-plus"></i> Thêm danh mục
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Biểu tượng</th>
+                  <th>Tên danh mục</th>
+                  <th>Đường dẫn</th>
+                  <th class="num">Số món</th>
+                  <th class="num">Thứ tự</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="categoryTableBody">
+                <tr><td colspan="7" class="loading-text">Đang tải...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-backdrop" id="categoryModal" hidden>
+          <div class="modal" role="dialog" aria-modal="true">
+            <h3 id="categoryModalTitle">Thêm danh mục</h3>
+            <form id="categoryForm">
+              <p class="form-error" id="categoryError"></p>
+              <div class="field">
+                <label for="categoryName">Tên danh mục *</label>
+                <input type="text" id="categoryName" />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="categoryIcon">Biểu tượng</label>
+                  <input type="text" id="categoryIcon" placeholder="🍔" />
+                </div>
+                <div class="field">
+                  <label for="categorySort">Thứ tự hiển thị</label>
+                  <input type="number" id="categorySort" value="0" />
+                </div>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="categoryActive" checked /> Hiển thị trên thực đơn
+              </label>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="cancelCategory">Hủy</button>
+                <button type="submit" class="btn btn-primary">Lưu</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <script src="../../js/api.js"></script>
+    <script src="../../js/cart.js"></script>
+    <script src="../../js/layout.js"></script>
+    <script src="../../js/admin-categories.js"></script>
+  </body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản trị - Thực đơn</title>
+
+    <link rel="icon" href="../../assets/images/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../css/main.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+  </head>
+
+  <body>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="brand">
+          <img src="../../assets/images/logo.svg" alt="" />
+          <div>
+            <strong>McDonald's</strong>
+            <small>Trang quản trị</small>
+          </div>
+        </div>
+        <nav class="admin-nav">
+          <div class="nav-group">Tổng quan</div>
+          <a href="../admin/dashboard.html"><i class="fa-solid fa-gauge-high"></i> Bảng điều khiển</a>
+          <div class="nav-group">Bán hàng</div>
+          <a href="../staff/orders.html"><i class="fa-solid fa-clipboard-check"></i> Đơn hàng</a>
+          <a href="../admin/promotions.html"><i class="fa-solid fa-ticket"></i> Mã giảm giá</a>
+          <div class="nav-group">Thực đơn</div>
+          <a href="../admin/products.html" class="active"><i class="fa-solid fa-burger"></i> Món ăn</a>
+          <a href="../admin/categories.html"><i class="fa-solid fa-layer-group"></i> Danh mục</a>
+          <div class="nav-group">Hệ thống</div>
+          <a href="../admin/customers.html"><i class="fa-solid fa-users"></i> Tài khoản</a>
+          <a href="../admin/store.html"><i class="fa-solid fa-store"></i> Cửa hàng</a>
+          <a href="../index.html"><i class="fa-solid fa-arrow-left"></i> Về trang bán hàng</a>
+        </nav>
+      </aside>
+
+      <main class="admin-main">
+        <div class="admin-topbar">
+          <div>
+            <h1 class="page-title mb-0">Quản lý thực đơn</h1>
+            <p class="page-subtitle mb-0">Thêm, sửa, ẩn hoặc xóa món ăn.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addProductButton">
+            <i class="fa-solid fa-plus"></i> Thêm món ăn
+          </button>
+        </div>
+
+        <div class="card">
+          <form class="filter-bar" id="filterForm">
+            <input type="search" id="filterKeyword" placeholder="Tìm theo tên món..." />
+            <select id="filterCategory"><option value="">Tất cả danh mục</option></select>
+            <button type="submit" class="btn btn-primary btn-sm">Tìm kiếm</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="resetFilter">Xóa lọc</button>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Món ăn</th>
+                  <th>Danh mục</th>
+                  <th class="num">Giá bán</th>
+                  <th class="num">Giá KM</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody">
+                <tr><td colspan="6" class="loading-text">Đang tải...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination" id="pagination"></div>
+        </div>
+
+        <div class="modal-backdrop" id="productModal" hidden>
+          <div class="modal" role="dialog" aria-modal="true">
+            <h3 id="productModalTitle">Thêm món ăn</h3>
+            <form id="productForm">
+              <p class="form-error" id="productError"></p>
+              <div class="field">
+                <label for="productName">Tên món ăn *</label>
+                <input type="text" id="productName" />
+              </div>
+              <div class="field">
+                <label for="productCategory">Danh mục *</label>
+                <select id="productCategory"></select>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="productPrice">Giá bán (VND) *</label>
+                  <input type="number" id="productPrice" min="0" step="1000" />
+                </div>
+                <div class="field">
+                  <label for="productSalePrice">Giá khuyến mãi (VND)</label>
+                  <input type="number" id="productSalePrice" min="0" step="1000" />
+                  <p class="field-hint">Để trống nếu không khuyến mãi.</p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="productDescription">Mô tả</label>
+                <textarea id="productDescription"></textarea>
+              </div>
+              <div class="field">
+                <label for="productIngredients">Thành phần</label>
+                <textarea id="productIngredients"></textarea>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="productImage">Đường dẫn ảnh</label>
+                  <input type="text" id="productImage" placeholder="/assets/images/products/ten-mon.jpg" />
+                </div>
+                <div class="field">
+                  <label for="productBadge">Nhãn hiển thị</label>
+                  <input type="text" id="productBadge" placeholder="Best Seller, Giảm giá..." />
+                </div>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="productAvailable" checked /> Đang bán
+              </label>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="cancelProduct">Hủy</button>
+                <button type="submit" class="btn btn-primary">Lưu</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <script src="../../js/api.js"></script>
+    <script src="../../js/cart.js"></script>
+    <script src="../../js/layout.js"></script>
+    <script src="../../js/admin-products.js"></script>
+  </body>
+</html>

@@ -1,0 +1,837 @@
+/* =========================
+   1. RESET CSS
+========================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Nunito", sans-serif;
+  color: #56351f;
+  background: #fff7ec;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+.page-container {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  padding: 16px 28px;
+
+  background:
+    radial-gradient(circle at 20% 30%, #fffdf8 0%, transparent 45%),
+    linear-gradient(120deg, #fff7eb, #fffaf4);
+}
+
+/* =========================
+   2. HEADER
+========================= */
+
+.header {
+  height: 60px;
+  width: 100%;
+  padding: 0 22px 0 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: rgba(255, 255, 255, 0.9);
+
+  border-radius: 20px;
+
+  box-shadow: 0 5px 20px rgba(190, 120, 50, 0.08);
+
+  position: relative;
+  z-index: 10;
+}
+
+/* LOGO */
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  font-size: 46px;
+}
+
+.logo-text h2 {
+  font-size: 26.4px;
+  font-weight: 900;
+  line-height: 22px;
+}
+
+.logo-text span {
+  font-size: 18.7px;
+  font-weight: 700;
+}
+
+/* NAVBAR */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 32px;
+}
+
+.navbar a {
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 18.9px;
+  font-weight: 700;
+
+  color: #292323;
+
+  transition: 0.3s;
+}
+
+.navbar a:hover,
+.navbar a.active {
+  color: #ff713b;
+}
+
+.navbar a.active {
+  border-bottom: 3px solid #ff713b;
+}
+
+/* HEADER RIGHT */
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.search-box {
+  width: 205px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 0 14px;
+
+  border: 1px solid #eee7e0;
+  border-radius: 30px;
+
+  background: #faf7f4;
+}
+
+.search-box i {
+  color: #888;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 18.7px;
+}
+
+.cart {
+  position: relative;
+  font-size: 26.4px;
+  color: #555;
+}
+
+.cart span {
+  position: absolute;
+  top: -7px;
+  right: -10px;
+
+  width: 18px;
+  height: 18px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  border-radius: 50%;
+
+  background: #ff7a36;
+  color: white;
+
+  font-size: 17px;
+}
+
+.register-btn {
+  padding: 10px 23px;
+
+  border-radius: 30px;
+
+  background: linear-gradient(90deg, #ff914f, #ff793b);
+
+  color: white;
+
+  font-size: 17.6px;
+  font-weight: 800;
+
+  transition: 0.3s;
+}
+
+.register-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px #ffb184;
+}
+
+/* =========================
+   3. MAIN CONTENT
+========================= */
+
+.main-content {
+  min-height: calc(100vh - 92px);
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  align-items: center;
+  gap: 35px;
+
+  padding: 25px 48px;
+
+  position: relative;
+  z-index: 2;
+}
+
+/* =========================
+   4. LEFT CONTENT
+========================= */
+
+.left-content {
+  position: relative;
+  padding-top: 5px;
+}
+
+.heading h1 {
+  font-size: clamp(36px, 4vw, 48px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #58351e;
+}
+
+.heading h2 {
+  font-size: clamp(38px, 4.2vw, 52px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #ff8047;
+}
+
+.description {
+  margin-top: 18px;
+
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.6;
+
+  color: #696969;
+}
+
+.underline {
+  width: 95px;
+  height: 12px;
+
+  margin-top: 14px;
+
+  border-top: 5px solid #ffc34d;
+  border-radius: 50%;
+
+  transform: rotate(-8deg);
+}
+
+/* FOOD IMAGE */
+
+.food-image {
+  width: 100%;
+  height: 350px;
+
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  margin-top: 5px;
+}
+
+.food-image img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  position: relative;
+  z-index: 2;
+
+  filter: drop-shadow(0 15px 15px rgba(120, 70, 20, 0.15));
+}
+
+/* DECORATION */
+
+.food-heart {
+  position: absolute;
+  right: 27%;
+  top: 8%;
+
+  font-size: 39.1px;
+  color: #ff7942;
+
+  z-index: 3;
+}
+
+.food-emoji,
+.drink-emoji {
+  position: absolute;
+  z-index: 3;
+  font-size: 46px;
+}
+
+.food-emoji {
+  left: 15%;
+  bottom: 12%;
+}
+
+.drink-emoji {
+  right: 10%;
+  top: 20%;
+}
+
+.food-decoration {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffe6b0;
+  z-index: 1;
+}
+
+.decoration-one {
+  width: 140px;
+  height: 140px;
+
+  left: 5%;
+  bottom: 5%;
+
+  opacity: 0.7;
+}
+
+.decoration-two {
+  width: 100px;
+  height: 100px;
+
+  right: 5%;
+  top: 15%;
+
+  opacity: 0.5;
+}
+
+/* =========================
+   5. RIGHT CONTENT
+========================= */
+
+.right-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 510px;
+
+  min-height: 490px;
+
+  padding: 24px 38px;
+
+  background: rgba(255, 255, 255, 0.94);
+
+  border-radius: 27px;
+
+  box-shadow: 0 8px 25px rgba(220, 140, 70, 0.13);
+
+  text-align: center;
+}
+
+/* FORM HEADER */
+
+.form-header h2 {
+  font-size: 41.4px;
+  font-weight: 900;
+  color: #56351f;
+}
+
+.form-header h2 span {
+  color: #ff8047;
+}
+
+.form-header p {
+  margin-top: 2px;
+  margin-bottom: 24px;
+
+  font-size: 20.2px;
+  font-weight: 600;
+
+  color: #737373;
+}
+
+/* =========================
+   6. INPUT
+========================= */
+
+.input-box {
+  width: 100%;
+  height: 50px;
+
+  display: flex;
+  align-items: center;
+  gap: 17px;
+
+  padding: 0 17px;
+
+  margin-bottom: 13px;
+
+  border: 1.5px solid #e5e2e0;
+  border-radius: 14px;
+
+  transition: 0.3s;
+}
+
+.input-box:focus-within {
+  border-color: #ff914f;
+  box-shadow: 0 0 0 3px rgba(255, 145, 79, 0.1);
+}
+
+.input-box > i:first-child {
+  color: #888;
+  font-size: 24.3px;
+}
+
+.input-box input {
+  width: 100%;
+  height: 100%;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  font-size: 18.9px;
+  color: #555;
+}
+
+.input-box input::placeholder {
+  color: #999;
+}
+
+/* PASSWORD */
+
+.password-box {
+  margin-bottom: 0;
+}
+
+.toggle-password {
+  cursor: pointer;
+  color: #888;
+  transition: 0.3s;
+}
+
+.toggle-password:hover {
+  color: #ff8047;
+}
+
+/* ERROR MESSAGE */
+
+.error-message {
+  min-height: 17px;
+
+  text-align: left;
+
+  font-size: 20.4px;
+  color: #e74c3c;
+
+  margin-top: 4px;
+}
+
+/* =========================
+   7. FORM OPTIONS
+========================= */
+
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin: 4px 0 19px;
+
+  font-size: 17.6px;
+  font-weight: 700;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  cursor: pointer;
+}
+
+.remember input {
+  width: 19px;
+  height: 19px;
+
+  accent-color: #ff8047;
+
+  cursor: pointer;
+}
+
+.forgot-link {
+  color: #ff713b;
+  transition: 0.3s;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+/* =========================
+   8. LOGIN BUTTON
+========================= */
+
+.login-submit {
+  width: 100%;
+  height: 48px;
+
+  border: none;
+  border-radius: 30px;
+
+  background: linear-gradient(90deg, #ff914f, #ff7d3d);
+
+  color: white;
+
+  font-size: 21.6px;
+  font-weight: 900;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.login-submit i {
+  margin-left: 10px;
+}
+
+.login-submit:hover {
+  transform: translateY(-2px);
+
+  box-shadow: 0 6px 15px rgba(255, 125, 61, 0.3);
+}
+
+/* =========================
+   9. DIVIDER
+========================= */
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin: 20px 0 12px;
+}
+
+.divider span {
+  flex: 1;
+  height: 1px;
+  background: #e8e5e3;
+}
+
+.divider p {
+  color: #777;
+  font-size: 17.6px;
+  font-weight: 600;
+}
+
+/* =========================
+   10. SOCIAL LOGIN
+========================= */
+
+.social-login {
+  display: flex;
+  gap: 12px;
+}
+
+.social-btn {
+  flex: 1;
+  height: 48px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
+  border: 1.5px solid #e7e3e1;
+  border-radius: 30px;
+
+  background: white;
+
+  font-size: 18.9px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.social-btn:hover {
+  background: #fffaf5;
+  border-color: #ff914f;
+}
+
+.google-btn i {
+  font-size: 25.3px;
+  color: #4285f4;
+}
+
+.facebook-btn i {
+  font-size: 27.6px;
+  color: #1877f2;
+}
+
+/* =========================
+   11. REGISTER TEXT
+========================= */
+
+.register-text {
+  margin-top: 19px;
+
+  font-size: 17.6px;
+  font-weight: 600;
+
+  color: #888;
+}
+
+.register-text a {
+  color: #ff713b;
+  font-weight: 800;
+}
+
+.register-text a:hover {
+  text-decoration: underline;
+}
+
+/* =========================
+   12. BOTTOM WAVE
+========================= */
+
+.bottom-wave {
+  position: absolute;
+
+  width: 100%;
+  height: 65px;
+
+  bottom: 0;
+  left: 0;
+
+  background: #ffda88;
+
+  clip-path: polygon(
+    0 40%,
+    10% 15%,
+    22% 85%,
+    38% 100%,
+    55% 30%,
+    68% 15%,
+    82% 80%,
+    100% 10%,
+    100% 100%,
+    0 100%
+  );
+
+  opacity: 0.85;
+  z-index: 1;
+}
+
+/* =========================
+   13. RESPONSIVE TABLET
+========================= */
+
+@media (max-width: 1000px) {
+  .header {
+    padding: 0 15px;
+  }
+
+  .navbar {
+    gap: 15px;
+  }
+
+  .header-right {
+    gap: 12px;
+  }
+
+  .search-box {
+    width: 150px;
+  }
+
+  .main-content {
+    padding: 30px 15px;
+    gap: 20px;
+  }
+
+  .login-card {
+    padding: 25px 22px;
+  }
+
+  .food-image {
+    height: 280px;
+  }
+}
+
+/* =========================
+   14. RESPONSIVE MOBILE
+========================= */
+
+@media (max-width: 740px) {
+  .page-container {
+    padding: 12px;
+  }
+
+  .header {
+    height: auto;
+    min-height: 60px;
+    padding: 10px 15px;
+  }
+
+  .navbar,
+  .search-box {
+    display: none;
+  }
+
+  .header-right {
+    gap: 15px;
+  }
+
+  .logo-icon {
+    font-size: 34.5px;
+  }
+
+  .logo-text h2 {
+    font-size: 27px;
+  }
+
+  .register-btn {
+    padding: 9px 14px;
+    font-size: 20.4px;
+  }
+
+  .main-content {
+    grid-template-columns: 1fr;
+    padding: 35px 5px;
+    gap: 20px;
+  }
+
+  .left-content {
+    text-align: center;
+  }
+
+  .heading h1 {
+    font-size: 39.1px;
+  }
+
+  .heading h2 {
+    font-size: 43.7px;
+  }
+
+  .description {
+    font-size: 18.9px;
+  }
+
+  .underline {
+    margin: 15px auto;
+  }
+
+  .food-image {
+    height: 240px;
+  }
+
+  .right-content {
+    width: 100%;
+  }
+
+  .login-card {
+    max-width: 500px;
+    min-height: auto;
+    padding: 25px 20px;
+  }
+
+  .form-header h2 {
+    font-size: 34.5px;
+  }
+
+  .form-header p {
+    font-size: 17.6px;
+  }
+
+  .bottom-wave {
+    height: 35px;
+  }
+}
+
+/* =========================
+   15. SMALL MOBILE
+========================= */
+
+@media (max-width: 400px) {
+  .logo-text h2 {
+    font-size: 24.3px;
+  }
+
+  .heading h1 {
+    font-size: 33.3px;
+  }
+
+  .heading h2 {
+    font-size: 37.9px;
+  }
+
+  .login-card {
+    padding: 20px 15px;
+  }
+
+  .social-login {
+    gap: 7px;
+  }
+
+  .social-btn {
+    gap: 7px;
+    font-size: 20.4px;
+  }
+
+  .form-options {
+    font-size: 18.7px;
+  }
+}
+
+.logo-icon img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}

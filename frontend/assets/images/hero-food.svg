@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" width="520" height="420" role="img" aria-label="Minh họa phần ăn: burger, khoai tây chiên và nước ngọt">
+  <ellipse cx="260" cy="372" rx="190" ry="26" fill="#F3D9B8" opacity="0.55"/>
+
+  <!-- Ly nước -->
+  <g>
+    <rect x="352" y="150" width="14" height="120" rx="7" fill="#E05B3A" transform="rotate(12 359 210)"/>
+    <path d="M338 186h104l-13 168a16 16 0 0 1-16 15h-46a16 16 0 0 1-16-15z" fill="#FAF4EA"/>
+    <rect x="332" y="170" width="116" height="22" rx="11" fill="#E6DED2"/>
+    <rect x="352" y="232" width="76" height="60" rx="8" fill="#E05B3A" opacity="0.85"/>
+    <text x="390" y="272" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="800"
+          fill="#FAF4EA" text-anchor="middle">Mc</text>
+  </g>
+
+  <!-- Hộp khoai tây chiên -->
+  <g>
+    <g fill="#F2C462">
+      <rect x="248" y="176" width="13" height="78" rx="6" transform="rotate(-14 254 215)"/>
+      <rect x="268" y="166" width="13" height="88" rx="6" transform="rotate(-4 274 210)"/>
+      <rect x="289" y="172" width="13" height="82" rx="6" transform="rotate(7 295 213)"/>
+      <rect x="309" y="182" width="13" height="74" rx="6" transform="rotate(16 315 219)"/>
+    </g>
+    <path d="M238 232h96l-11 118a14 14 0 0 1-14 13h-46a14 14 0 0 1-14-13z" fill="#D8422A"/>
+    <path d="M238 232h96l-3 30h-90z" fill="#C1341F"/>
+    <text x="286" y="310" font-family="Nunito, Arial, sans-serif" font-size="17" font-weight="800"
+          fill="#FFF3E0" text-anchor="middle">FRIES</text>
+  </g>
+
+  <!-- Burger -->
+  <g>
+    <path d="M58 212c0-52 46-88 104-88s104 36 104 88z" fill="#E8A33D"/>
+    <circle cx="112" cy="162" r="4" fill="#FBE6C4"/>
+    <circle cx="150" cy="146" r="4" fill="#FBE6C4"/>
+    <circle cx="190" cy="158" r="4" fill="#FBE6C4"/>
+    <circle cx="224" cy="180" r="4" fill="#FBE6C4"/>
+    <circle cx="86" cy="188" r="4" fill="#FBE6C4"/>
+    <path d="M54 212h216c0 12-8 20-20 20H74c-12 0-20-8-20-20z" fill="#7BAE4E"/>
+    <rect x="52" y="230" width="220" height="24" rx="12" fill="#B4541F"/>
+    <path d="M60 252h204c0 11-7 18-18 18H78c-11 0-18-7-18-18z" fill="#F6C84C"/>
+    <rect x="54" y="268" width="216" height="22" rx="11" fill="#9A4517"/>
+    <path d="M58 288h204c0 30-40 52-102 52S58 318 58 288z" fill="#E8A33D"/>
+  </g>
+</svg>

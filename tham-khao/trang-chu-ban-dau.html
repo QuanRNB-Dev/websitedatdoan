@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Foodie - Đặt đồ ăn nhanh</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="./frontend/css/main.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- ================= HEADER ================= -->
+
+      <header class="header">
+        <!-- LOGO -->
+        <a href="../frontend/pages/index.html" class="logo">
+          <span class="logo-icon">🍔</span>
+
+          <div class="logo-text">
+            <h2>Foodie</h2>
+            <span>Order Your Food</span>
+          </div>
+        </a>
+
+        <!-- NAVBAR -->
+        <nav class="navbar">
+          <a href="../frontend/pages/index.html" class="active">
+            <i class="fa-solid fa-house"></i>
+            Trang chủ
+          </a>
+
+          <a href="#categories">Thực đơn</a>
+
+          <a href="#products">Ưu đãi</a>
+
+          <a href="#contact">Liên hệ</a>
+        </nav>
+
+        <!-- HEADER RIGHT -->
+        <div class="header-right">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+              type="text"
+              id="headerSearch"
+              placeholder="Tìm kiếm món ăn..."
+            />
+          </div>
+
+          <a href="../frontend/pages/cart.html" class="cart" id="cartButton">
+            <i class="fa-solid fa-cart-shopping"></i>
+
+            <span id="cartCount">0</span>
+          </a>
+
+          <a href="../frontend/pages/login.html" class="login-btn"> Đăng nhập </a>
+
+          <a href="../frontend/pages/register.html" class="register-btn"> Đăng ký </a>
+        </div>
+      </header>
+
+      <!-- ================= HERO BANNER ================= -->
+
+      <section class="hero">
+        <!-- HERO LEFT -->
+        <div class="hero-content">
+          <span class="hero-label"> FOODIE - ĐẶT ĐỒ ĂN NHANH </span>
+
+          <h1>
+            Món ngon yêu thích<br />
+            <span>chỉ với vài cú nhấp chuột!</span>
+          </h1>
+
+          <p class="hero-description">
+            Khám phá hàng trăm món ăn hấp dẫn từ các thương hiệu nổi tiếng, đặt
+            món nhanh chóng, giao hàng tận nơi!
+          </p>
+
+          <!-- HERO SEARCH -->
+          <div class="hero-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+              type="text"
+              id="heroSearch"
+              placeholder="Tìm kiếm món ăn, nhà hàng, danh mục..."
+            />
+
+            <button id="searchButton">Tìm kiếm</button>
+          </div>
+
+          <!-- BENEFITS -->
+          <div class="hero-benefits">
+            <div class="benefit">
+              <span>🛵</span>
+
+              <p>Giao hàng<br />nhanh chóng</p>
+            </div>
+
+            <div class="benefit">
+              <span>🛡️</span>
+
+              <p>Đảm bảo<br />chất lượng</p>
+            </div>
+
+            <div class="benefit">
+              <span>⭐</span>
+
+              <p>Nhiều ưu đãi<br />hấp dẫn</p>
+            </div>
+
+            <div class="benefit">
+              <span>🎧</span>
+
+              <p>Hỗ trợ 24/7</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HERO RIGHT -->
+        <div class="hero-image">
+          <span class="hero-decoration decoration-1">✦</span>
+
+          <span class="hero-decoration decoration-2">✦</span>
+
+          <span class="hero-text"> Ngon<br />Tuyệt! ♡ </span>
+
+          <img
+            src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1000&q=85"
+            alt="Hamburger Foodie"
+          />
+        </div>
+      </section>
+
+      <!-- ================= CATEGORIES ================= -->
+
+      <section class="categories-section" id="categories">
+        <div class="section-heading">
+          <h3>
+            <i class="fa-regular fa-folder-open"></i>
+            Danh mục nổi bật
+          </h3>
+
+          <a href="#products"> Xem tất cả → </a>
+        </div>
+
+        <div class="category-list">
+          <div class="category-card active" data-category="all">
+            <span>🍔</span>
+
+            <p>Tất cả</p>
+          </div>
+
+          <div class="category-card" data-category="burger">
+            <span>🍟</span>
+
+            <p>Khoai tây</p>
+          </div>
+
+          <div class="category-card" data-category="pizza">
+            <span>🍕</span>
+
+            <p>Pizza</p>
+          </div>
+
+          <div class="category-card" data-category="chicken">
+            <span>🍗</span>
+
+            <p>Gà rán</p>
+          </div>
+
+          <div class="category-card" data-category="drink">
+            <span>🥤</span>
+
+            <p>Đồ uống</p>
+          </div>
+
+          <div class="category-card" data-category="dessert">
+            <span>🧁</span>
+
+            <p>Tráng miệng</p>
+          </div>
+
+          <div class="category-card" data-category="combo">
+            <span>🍔</span>
+
+            <p>Combo</p>
+          </div>
+
+          <div class="category-card" data-category="other">
+            <span>🥗</span>
+
+            <p>Món khác</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PRODUCTS ================= -->
+
+      <section class="products-section" id="products">
+        <div class="section-heading">
+          <h3>
+            <i class="fa-solid fa-fire"></i>
+            Món ăn được yêu thích
+          </h3>
+
+          <a href="#products"> Xem tất cả → </a>
+        </div>
+
+        <!-- PRODUCT LIST -->
+        <div class="product-list" id="productList">
+          <!-- PRODUCT 1 -->
+          <div class="product-card" data-category="burger">
+            <div class="product-image">
+              <span class="product-label best">Best Seller</span>
+
+              <img
+                src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"
+                alt="Big Mac"
+              />
+            </div>
+
+            <div class="product-info">
+              <h4>Big Mac</h4>
+
+              <p>Bánh burger bò, rau tươi, sốt đặc biệt</p>
+
+              <div class="product-bottom">
+                <span class="price">89.000đ</span>
+
+                <button class="add-cart" data-name="Big Mac" data-price="89000">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRODUCT 2 -->
+          <div class="product-card" data-category="chicken">
+            <div class="product-image">
+              <span class="product-label discount">Giảm 20%</span>
+
+              <img
+                src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=500&q=80"
+                alt="Gà rán giòn"
+              />
+            </div>
+
+            <div class="product-info">
+              <h4>Gà rán giòn</h4>
+
+              <p>Gà rán truyền thống, giòn tan</p>
+
+              <div class="product-bottom">
+                <span class="price">
+                  <del>75.000đ</del>
+                  60.000đ
+                </span>
+
+                <button
+                  class="add-cart"
+                  data-name="Gà rán giòn"
+                  data-price="60000"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRODUCT 3 -->
+          <div class="product-card" data-category="pizza">
+            <div class="product-image">
+              <span class="product-label popular">Phổ biến</span>
+
+              <img
+                src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80"
+                alt="Pizza Hải Sản"
+              />
+            </div>
+
+            <div class="product-info">
+              <h4>Pizza Hải Sản</h4>
+
+              <p>Tôm, mực, phô mai, sốt đặc biệt</p>
+
+              <div class="product-bottom">
+                <span class="price">129.000đ</span>
+
+                <button
+                  class="add-cart"
+                  data-name="Pizza Hải Sản"
+                  data-price="129000"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRODUCT 4 -->
+          <div class="product-card" data-category="burger">
+            <div class="product-image">
+              <img
+                src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"
+                alt="Khoai tây chiên"
+              />
+            </div>
+
+            <div class="product-info">
+              <h4>Khoai tây chiên</h4>
+
+              <p>Khoai giòn, thơm ngon</p>
+
+              <div class="product-bottom">
+                <span class="price">45.000đ</span>
+
+                <button
+                  class="add-cart"
+                  data-name="Khoai tây chiên"
+                  data-price="45000"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRODUCT 5 -->
+          <div class="product-card" data-category="drink">
+            <div class="product-image">
+              <img
+                src="https://images.unsplash.com/photo-1554866585-cd94860890b7?auto=format&fit=crop&w=500&q=80"
+                alt="Coca Cola"
+              />
+            </div>
+
+            <div class="product-info">
+              <h4>Coca Cola</h4>
+
+              <p>Giải khát, sảng khoái</p>
+
+              <div class="product-bottom">
+                <span class="price">20.000đ</span>
+
+                <button
+                  class="add-cart"
+                  data-name="Coca Cola"
+                  data-price="20000"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRODUCT 6 -->
+          <div class="product-card" data-category="dessert">
+            <div class="product-image">
+              <img
+                src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=500&q=80"
+                alt="Kem Sundae"
+              />
+            </div>
+
+            <div class="product-info">
+              <h4>Kem Sundae</h4>
+
+              <p>Mát lạnh, ngọt ngào</p>
+
+              <div class="product-bottom">
+                <span class="price">25.000đ</span>
+
+                <button
+                  class="add-cart"
+                  data-name="Kem Sundae"
+                  data-price="25000"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="no-result" id="noResult">Không tìm thấy món ăn phù hợp!</p>
+      </section>
+
+      <!-- ================= DELIVERY BANNER ================= -->
+
+      <section class="delivery-banner" id="contact">
+        <div class="delivery-icon">🛵</div>
+
+        <div class="delivery-content">
+          <h3>Giao hàng nhanh - Đồ ăn luôn nóng!</h3>
+
+          <p>
+            Đặt món ngay, chúng tôi sẽ giao đến bạn trong thời gian sớm nhất!
+          </p>
+        </div>
+
+        <a href="#products" class="order-btn"> Đặt món ngay → </a>
+
+        <div class="delivery-decoration">📍</div>
+      </section>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="./frontend/js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>McDonald's - Đăng nhập</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/login.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER -->
+      <header class="header">
+        <!-- LOGO -->
+        <a href="index.html" class="logo">
+          <span class="logo-icon"><img src="../assets/images/logo.svg" alt="" width="40" height="40" /></span>
+
+          <div class="logo-text">
+            <h2>McDonald's</h2>
+            <span>Order Your Food</span>
+          </div>
+        </a>
+
+        <!-- NAVIGATION -->
+        <nav class="navbar">
+          <a href="index.html">
+            <i class="fa-solid fa-house"></i>
+            Trang chủ
+          </a>
+
+          <a href="menu.html">Thực đơn</a>
+
+          <a href="menu.html?onSale=1">Ưu đãi</a>
+
+          <a href="contact.html">Liên hệ</a>
+        </nav>
+
+        <!-- HEADER RIGHT -->
+        <div class="header-right">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input type="text" placeholder="Tìm kiếm món ăn..." />
+          </div>
+
+          <a href="cart.html" class="cart">
+            <i class="fa-solid fa-cart-shopping"></i>
+
+            <span>0</span>
+          </a>
+
+          <a href="register.html" class="register-btn"> Đăng ký </a>
+        </div>
+      </header>
+
+      <!-- MAIN -->
+      <main class="main-content">
+        <!-- LEFT CONTENT -->
+        <section class="left-content">
+          <div class="heading">
+            <h1>
+              Thưởng thức<br />
+              món ngon
+            </h1>
+
+            <h2>mọi lúc, mọi nơi!</h2>
+          </div>
+
+          <p class="description">
+            Đặt đồ ăn nhanh chóng, tiện lợi<br />
+            với McDonald's!
+          </p>
+
+          <div class="underline"></div>
+
+          <!-- FOOD IMAGE -->
+          <div class="food-image">
+            <div class="food-decoration decoration-one"></div>
+
+            <div class="food-decoration decoration-two"></div>
+
+            <div class="food-heart">
+              <i class="fa-regular fa-heart"></i>
+            </div>
+
+            <img src="../assets/images/hero-food.svg" alt="Phần ăn gồm burger, khoai tây chiên và nước ngọt" />
+
+            <div class="food-emoji">🍟</div>
+
+            <div class="drink-emoji">🥤</div>
+          </div>
+        </section>
+
+        <!-- RIGHT CONTENT -->
+        <section class="right-content">
+          <div class="login-card">
+            <!-- FORM HEADER -->
+            <div class="form-header">
+              <h2>Đăng <span>nhập</span></h2>
+
+              <p>Chào mừng trở lại! Vui lòng đăng nhập để tiếp tục</p>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm">
+              <!-- EMAIL -->
+              <div class="input-box">
+                <i class="fa-solid fa-envelope"></i>
+
+                <input
+                  type="text"
+                  id="account"
+                  placeholder="Email hoặc số điện thoại"
+                  autocomplete="username"
+                />
+              </div>
+
+              <!-- PASSWORD -->
+              <div class="input-box password-box">
+                <i class="fa-solid fa-lock"></i>
+
+                <input
+                  type="password"
+                  id="password"
+                  placeholder="Mật khẩu"
+                  autocomplete="current-password"
+                />
+
+                <i
+                  class="fa-solid fa-eye-slash toggle-password"
+                  id="togglePassword"
+                >
+                </i>
+              </div>
+
+              <!-- ERROR MESSAGE -->
+              <p id="error-message" class="error-message"></p>
+
+              <!-- REMEMBER + FORGOT PASSWORD -->
+              <div class="form-options">
+                <label class="remember">
+                  <input type="checkbox" id="remember" />
+
+                  <span>Ghi nhớ đăng nhập</span>
+                </label>
+
+                <a href="forpass.html" class="forgot-link">
+                  Quên mật khẩu?
+                </a>
+              </div>
+
+              <!-- LOGIN BUTTON -->
+              <button type="submit" class="login-submit">
+                Đăng nhập
+
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </form>
+
+            <!-- DIVIDER -->
+            <div class="divider">
+              <span></span>
+
+              <p>Hoặc đăng nhập với</p>
+
+              <span></span>
+            </div>
+
+            <!-- SOCIAL LOGIN -->
+            <div class="social-login">
+              <button type="button" class="social-btn google-btn">
+                <i class="fa-brands fa-google"></i>
+
+                Google
+              </button>
+
+              <button type="button" class="social-btn facebook-btn">
+                <i class="fa-brands fa-facebook"></i>
+
+                Facebook
+              </button>
+            </div>
+
+            <!-- REGISTER -->
+            <div class="register-text">
+              Chưa có tài khoản?
+
+              <a href="register.html"> Đăng ký ngay </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- BOTTOM DECORATION -->
+      <div class="bottom-wave"></div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="../js/api.js"></script>
+    <script src="../js/cart.js"></script>
+    <script src="../js/login.js"></script>
+  </body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>McDonald's - Liên hệ</title>
+
+    <link rel="icon" href="../assets/images/logo.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- ================= HEADER ================= -->
+      <header class="header">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">
+            <img src="../assets/images/logo.svg" alt="" width="40" height="40" />
+          </span>
+          <div class="logo-text">
+            <h2>McDonald's</h2>
+            <span>Order Your Food</span>
+          </div>
+        </a>
+
+        <nav class="navbar">
+          <a href="index.html"><i class="fa-solid fa-house"></i> Trang chủ</a>
+          <a href="menu.html">Thực đơn</a>
+          <a href="menu.html?onSale=1">Ưu đãi</a>
+          <a href="contact.html" class="active">Liên hệ</a>
+        </nav>
+
+        <div class="header-right">
+          <form class="search-box" id="headerSearchForm" role="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="headerSearch" placeholder="Tìm kiếm món ăn..."
+                   aria-label="Tìm kiếm món ăn" />
+          </form>
+
+          <a href="cart.html" class="cart" id="cartButton" aria-label="Giỏ hàng">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span id="cartCount">0</span>
+          </a>
+
+          <div id="authArea" class="auth-area">
+            <a href="login.html" class="login-btn">Đăng nhập</a>
+            <a href="register.html" class="register-btn">Đăng ký</a>
+          </div>
+        </div>
+      </header>
+      <section class="page-wrap" style="max-width: 900px">
+        <nav class="breadcrumb">
+          <a href="index.html">Trang chủ</a> <i class="fa-solid fa-angle-right"></i>
+          <span>Liên hệ</span>
+        </nav>
+
+        <h1 class="page-title">Liên hệ với cửa hàng</h1>
+        <p class="page-subtitle">Thông tin liên hệ và các câu hỏi thường gặp.</p>
+
+        <div class="card">
+          <h2 class="card-title"><i class="fa-solid fa-store"></i> Thông tin cửa hàng</h2>
+          <div id="storeInfo">
+            <p class="loading-text">Đang tải...</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><i class="fa-solid fa-circle-question"></i> Câu hỏi thường gặp</h2>
+
+          <h3 style="font-size: 16px; margin-bottom: 6px">Thời gian giao hàng là bao lâu?</h3>
+          <p class="text-muted" style="margin-bottom: 16px">
+            Đơn hàng thường được giao trong vòng 30 đến 45 phút kể từ khi cửa hàng xác nhận,
+            tùy khoảng cách và tình trạng giao thông.
+          </p>
+
+          <h3 style="font-size: 16px; margin-bottom: 6px">Tôi có thể hủy đơn hàng không?</h3>
+          <p class="text-muted" style="margin-bottom: 16px">
+            Bạn có thể tự hủy đơn khi đơn đang ở trạng thái "Chờ xác nhận" hoặc "Đang chế biến".
+            Khi đơn đã chuyển sang "Đang giao" thì không thể hủy trên website.
+          </p>
+
+          <h3 style="font-size: 16px; margin-bottom: 6px">Website hỗ trợ cách thanh toán nào?</h3>
+          <p class="text-muted" style="margin-bottom: 16px">
+            Hiện có thanh toán khi nhận hàng (COD), ví điện tử và thẻ ngân hàng.
+            Hai cách sau đang ở chế độ mô phỏng phục vụ bài tập, chưa kết nối cổng thanh toán thật.
+          </p>
+
+          <h3 style="font-size: 16px; margin-bottom: 6px">Dùng mã giảm giá như thế nào?</h3>
+          <p class="text-muted mb-0">
+            Nhập mã tại trang giỏ hàng hoặc trang đặt hàng. Hệ thống sẽ kiểm tra điều kiện
+            (giá trị đơn tối thiểu, thời gian hiệu lực) rồi trừ trực tiếp vào tổng tiền.
+          </p>
+        </div>
+      </section>
+      <!-- ================= FOOTER ================= -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-col">
+            <h4>McDonald's</h4>
+            <p id="footerAddress">Đang tải thông tin cửa hàng...</p>
+            <p id="footerContact"></p>
+            <p id="footerHours"></p>
+          </div>
+          <div class="footer-col">
+            <h4>Liên kết</h4>
+            <a href="menu.html">Thực đơn</a>
+            <a href="menu.html?onSale=1">Ưu đãi</a>
+            <a href="orders.html">Đơn hàng của tôi</a>
+            <a href="contact.html">Liên hệ</a>
+          </div>
+          <div class="footer-col">
+            <h4>Hỗ trợ</h4>
+            <a href="contact.html">Câu hỏi thường gặp</a>
+            <a href="contact.html">Chính sách giao hàng</a>
+            <a href="contact.html">Điều khoản sử dụng</a>
+          </div>
+        </div>
+        <p class="footer-note">
+          Bài tập môn Phát triển dự án CNTT. Dữ liệu món ăn và giá là số liệu minh họa.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/cart.js"></script>
+    <script src="../js/layout.js"></script>
+    <script src="../js/contact.js"></script>
+  </body>
+</html>

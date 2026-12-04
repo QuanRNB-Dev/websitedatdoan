@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản trị - Cửa hàng</title>
+
+    <link rel="icon" href="../../assets/images/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../css/main.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+  </head>
+
+  <body>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="brand">
+          <img src="../../assets/images/logo.svg" alt="" />
+          <div>
+            <strong>McDonald's</strong>
+            <small>Trang quản trị</small>
+          </div>
+        </div>
+        <nav class="admin-nav">
+          <div class="nav-group">Tổng quan</div>
+          <a href="../admin/dashboard.html"><i class="fa-solid fa-gauge-high"></i> Bảng điều khiển</a>
+          <div class="nav-group">Bán hàng</div>
+          <a href="../staff/orders.html"><i class="fa-solid fa-clipboard-check"></i> Đơn hàng</a>
+          <a href="../admin/promotions.html"><i class="fa-solid fa-ticket"></i> Mã giảm giá</a>
+          <div class="nav-group">Thực đơn</div>
+          <a href="../admin/products.html"><i class="fa-solid fa-burger"></i> Món ăn</a>
+          <a href="../admin/categories.html"><i class="fa-solid fa-layer-group"></i> Danh mục</a>
+          <div class="nav-group">Hệ thống</div>
+          <a href="../admin/customers.html"><i class="fa-solid fa-users"></i> Tài khoản</a>
+          <a href="../admin/store.html" class="active"><i class="fa-solid fa-store"></i> Cửa hàng</a>
+          <a href="../index.html"><i class="fa-solid fa-arrow-left"></i> Về trang bán hàng</a>
+        </nav>
+      </aside>
+
+      <main class="admin-main">
+        <div class="admin-topbar">
+          <div>
+            <h1 class="page-title mb-0">Thông tin cửa hàng</h1>
+            <p class="page-subtitle mb-0">Cập nhật dữ liệu cửa hàng và trạng thái nhận đơn.</p>
+          </div>
+        </div>
+
+        <div class="card" style="max-width: 760px">
+          <form id="storeForm">
+            <p class="form-error" id="storeError"></p>
+
+            <div class="field">
+              <label for="storeName">Tên cửa hàng *</label>
+              <input type="text" id="storeName" />
+            </div>
+            <div class="field">
+              <label for="storeLogo">Đường dẫn logo</label>
+              <input type="text" id="storeLogo" placeholder="/assets/images/logo.svg" />
+            </div>
+            <div class="field">
+              <label for="storeAddress">Địa chỉ *</label>
+              <input type="text" id="storeAddress" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="storePhone">Số điện thoại *</label>
+                <input type="tel" id="storePhone" />
+              </div>
+              <div class="field">
+                <label for="storeEmail">Email *</label>
+                <input type="email" id="storeEmail" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="storeOpen">Giờ mở cửa *</label>
+                <input type="time" id="storeOpen" />
+              </div>
+              <div class="field">
+                <label for="storeClose">Giờ đóng cửa *</label>
+                <input type="time" id="storeClose" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="storeFee">Phí giao hàng (VND) *</label>
+              <input type="number" id="storeFee" min="0" step="1000" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+          </form>
+        </div>
+
+        <div class="card" style="max-width: 760px">
+          <h2 class="card-title"><i class="fa-solid fa-power-off"></i> Trạng thái hoạt động</h2>
+          <div class="flex-between">
+            <div>
+              <p id="storeStatusText" class="text-muted mb-0">Đang tải...</p>
+            </div>
+            <button type="button" class="btn btn-outline" id="toggleStoreButton" disabled>
+              Đang tải...
+            </button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <script src="../../js/api.js"></script>
+    <script src="../../js/cart.js"></script>
+    <script src="../../js/layout.js"></script>
+    <script src="../../js/admin-store.js"></script>
+  </body>
+</html>

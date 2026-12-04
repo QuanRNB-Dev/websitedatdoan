@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>McDonald's - Quên mật khẩu</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="../css/forpass.css" />
+  </head>
+  <body>
+    <div class="page-container">
+      <!-- HEADER -->
+      <header class="header">
+        <a href="index.html" class="logo">
+          <span class="logo-icon"><img src="../assets/images/logo.svg" alt="" width="40" height="40" /></span>
+          <div class="logo-text">
+            <h2>McDonald's</h2>
+            <span>Order Your Food</span>
+          </div>
+        </a>
+
+        <nav class="navbar">
+          <a href="index.html">
+            <i class="fa-solid fa-house"></i>
+            Trang chủ
+          </a>
+
+          <a href="menu.html">Thực đơn</a>
+          <a href="menu.html?onSale=1">Ưu đãi</a>
+          <a href="contact.html">Liên hệ</a>
+        </nav>
+
+        <div class="header-right">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Tìm kiếm món ăn..." />
+          </div>
+
+          <a href="cart.html" class="cart">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>0</span>
+          </a>
+
+          <a href="login.html" class="login-btn">Đăng nhập</a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <!-- LEFT CONTENT -->
+        <section class="left-content">
+          <div class="heading">
+            <h1>Quên mật khẩu?</h1>
+            <h2>Không sao cả!</h2>
+          </div>
+
+          <p class="description">
+            Nhập email của bạn, chúng tôi sẽ gửi<br class="desktop-break" />
+            liên kết đặt lại mật khẩu cho bạn ngay lập tức.
+          </p>
+
+          <div class="underline"></div>
+
+          <!-- FOOD IMAGE -->
+          <div class="food-image">
+            <div class="food-decoration decoration-one"></div>
+            <div class="food-decoration decoration-two"></div>
+
+            <div class="food-heart">
+              <i class="fa-regular fa-heart"></i>
+            </div>
+
+            <img src="../assets/images/hero-food.svg" alt="Phần ăn gồm burger, khoai tây chiên và nước ngọt" />
+
+            <div class="food-emoji">🍟</div>
+            <div class="drink-emoji">🥤</div>
+          </div>
+        </section>
+
+        <!-- RIGHT CONTENT -->
+        <section class="right-content">
+          <div class="forgot-card">
+            <!-- MAIL ICON -->
+            <div class="mail-icon">
+              <div class="envelope">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+
+              <div class="refresh-icon">
+                <i class="fa-solid fa-arrows-rotate"></i>
+              </div>
+            </div>
+
+            <h2 class="form-title">Quên <span>mật khẩu?</span></h2>
+
+            <p class="form-description">
+              Nhập email của bạn để nhận liên kết đặt lại mật khẩu
+            </p>
+
+            <!-- FORM -->
+            <form id="forgotForm">
+              <div class="input-box">
+                <i class="fa-solid fa-envelope"></i>
+
+                <input
+                  type="email"
+                  id="email"
+                  placeholder="Nhập email của bạn"
+                  autocomplete="email"
+                />
+              </div>
+
+              <p id="error-message" class="error-message"></p>
+
+              <button type="submit" class="submit-btn">
+                <i class="fa-solid fa-paper-plane"></i>
+                Gửi yêu cầu
+              </button>
+            </form>
+
+            <!-- DIVIDER -->
+            <div class="divider">
+              <span></span>
+              <p>Hoặc quay lại</p>
+              <span></span>
+            </div>
+
+            <!-- BACK TO LOGIN -->
+            <a href="login.html" class="back-login">
+              <i class="fa-solid fa-arrow-left"></i>
+              Đăng nhập
+            </a>
+
+            <div id="success-message" class="success-message">
+              <i class="fa-solid fa-circle-check"></i>
+              Yêu cầu đã được gửi thành công!
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- DECORATION -->
+      <div class="bottom-wave"></div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/forpass.js"></script>
+  </body>
+</html>

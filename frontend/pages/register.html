@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>McDonald's - Đăng ký tài khoản</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/register.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER -->
+      <header class="header">
+        <!-- LOGO -->
+        <a href="index.html" class="logo">
+          <span class="logo-icon"><img src="../assets/images/logo.svg" alt="" width="40" height="40" /></span>
+
+          <div class="logo-text">
+            <h2>McDonald's</h2>
+            <span>Order Your Food</span>
+          </div>
+        </a>
+
+        <!-- NAVIGATION -->
+        <nav class="navbar">
+          <a href="index.html">
+            <i class="fa-solid fa-house"></i>
+            Trang chủ
+          </a>
+
+          <a href="menu.html">Thực đơn</a>
+
+          <a href="menu.html?onSale=1">Ưu đãi</a>
+
+          <a href="contact.html">Liên hệ</a>
+        </nav>
+
+        <!-- HEADER RIGHT -->
+        <div class="header-right">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input type="text" placeholder="Tìm kiếm món ăn..." />
+          </div>
+
+          <a href="cart.html" class="cart">
+            <i class="fa-solid fa-cart-shopping"></i>
+
+            <span>0</span>
+          </a>
+
+          <a href="login.html" class="login-btn"> Đăng nhập </a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <!-- LEFT CONTENT -->
+        <section class="left-content">
+          <div class="heading">
+            <h1>Tham gia McDonald's</h1>
+
+            <h2>ngay hôm nay!</h2>
+          </div>
+
+          <p class="description">
+            Khám phá thế giới ẩm thực<br />
+            và nhận nhiều ưu đãi hấp dẫn!
+          </p>
+
+          <!-- BENEFITS -->
+          <div class="benefits">
+            <div class="benefit-item">
+              <div class="benefit-icon">
+                <i class="fa-solid fa-truck-fast"></i>
+              </div>
+
+              <p>
+                Giao hàng<br />
+                nhanh chóng
+              </p>
+            </div>
+
+            <div class="benefit-item">
+              <div class="benefit-icon">
+                <i class="fa-solid fa-percent"></i>
+              </div>
+
+              <p>
+                Ưu đãi<br />
+                hấp dẫn
+              </p>
+            </div>
+
+            <div class="benefit-item">
+              <div class="benefit-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+
+              <p>
+                Thanh toán<br />
+                an toàn
+              </p>
+            </div>
+          </div>
+
+          <div class="underline"></div>
+
+          <!-- FOOD IMAGE -->
+          <div class="food-image">
+            <div class="food-decoration decoration-one"></div>
+
+            <div class="food-decoration decoration-two"></div>
+
+            <div class="food-heart">
+              <i class="fa-regular fa-heart"></i>
+            </div>
+
+            <img src="../assets/images/hero-food.svg" alt="Phần ăn gồm burger, khoai tây chiên và nước ngọt" />
+
+            <div class="food-emoji">🍟</div>
+
+            <div class="drink-emoji">🥤</div>
+          </div>
+        </section>
+
+        <!-- RIGHT CONTENT -->
+        <section class="right-content">
+          <div class="register-card">
+            <!-- FORM HEADER -->
+            <div class="form-header">
+              <h2>Đăng ký <span>tài khoản</span></h2>
+
+              <p>Bắt đầu hành trình ẩm thực cùng McDonald's!</p>
+            </div>
+
+            <!-- REGISTER FORM -->
+            <form id="registerForm">
+              <!-- FULL NAME -->
+              <div class="input-box">
+                <i class="fa-solid fa-user"></i>
+
+                <input
+                  type="text"
+                  id="fullname"
+                  placeholder="Họ và tên"
+                  autocomplete="name"
+                />
+              </div>
+
+              <!-- EMAIL -->
+              <div class="input-box">
+                <i class="fa-solid fa-envelope"></i>
+
+                <input
+                  type="email"
+                  id="email"
+                  placeholder="Email"
+                  autocomplete="email"
+                />
+              </div>
+
+              <!-- PHONE -->
+              <div class="input-box">
+                <i class="fa-solid fa-phone"></i>
+
+                <input
+                  type="tel"
+                  id="phone"
+                  placeholder="Số điện thoại"
+                  autocomplete="tel"
+                />
+              </div>
+
+              <!-- PASSWORD -->
+              <div class="input-box password-box">
+                <i class="fa-solid fa-lock"></i>
+
+                <input
+                  type="password"
+                  id="password"
+                  placeholder="Mật khẩu"
+                  autocomplete="new-password"
+                />
+
+                <i
+                  class="fa-solid fa-eye-slash toggle-password"
+                  data-target="password"
+                >
+                </i>
+              </div>
+
+              <!-- CONFIRM PASSWORD -->
+              <div class="input-box password-box">
+                <i class="fa-solid fa-lock"></i>
+
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  placeholder="Xác nhận mật khẩu"
+                  autocomplete="new-password"
+                />
+
+                <i
+                  class="fa-solid fa-eye-slash toggle-password"
+                  data-target="confirmPassword"
+                >
+                </i>
+              </div>
+
+              <!-- ERROR MESSAGE -->
+              <p id="error-message" class="error-message"></p>
+
+              <!-- TERMS -->
+              <div class="terms">
+                <input type="checkbox" id="agree" />
+
+                <label for="agree">
+                  Tôi đồng ý với
+
+                  <a href="contact.html" target="_blank">Điều khoản sử dụng</a>
+
+                  <br />
+
+                  và
+
+                  <a href="contact.html" target="_blank">Chính sách bảo mật</a>
+
+                  của McDonald's
+                </label>
+              </div>
+
+              <!-- REGISTER BUTTON -->
+              <button type="submit" class="register-submit">
+                Đăng ký
+
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </form>
+
+            <!-- DIVIDER -->
+            <div class="divider">
+              <span></span>
+
+              <p>Hoặc đăng ký với</p>
+
+              <span></span>
+            </div>
+
+            <!-- SOCIAL REGISTER -->
+            <div class="social-register">
+              <button type="button" class="social-btn google-btn">
+                <i class="fa-brands fa-google"></i>
+
+                Google
+              </button>
+
+              <button type="button" class="social-btn facebook-btn">
+                <i class="fa-brands fa-facebook"></i>
+
+                Facebook
+              </button>
+            </div>
+
+            <!-- LOGIN LINK -->
+            <div class="login-text">
+              Đã có tài khoản?
+
+              <a href="login.html"> Đăng nhập ngay </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- BOTTOM DECORATION -->
+      <div class="bottom-wave"></div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="../js/api.js"></script>
+    <script src="../js/cart.js"></script>
+    <script src="../js/register.js"></script>
+  </body>
+</html>
