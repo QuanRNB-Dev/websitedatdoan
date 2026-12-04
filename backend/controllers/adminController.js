@@ -1,0 +1,407 @@
+const db = require('../config/db');
+const Product = require('../models/productModel');
+const Category = require('../models/categoryModel');
+const Promotion = require('../models/promotionModel');
+const Store = require('../models/storeModel');
+const Order = require('../models/orderModel');
+const HttpError = require('../utils/httpError');
+const { toSlug, isEmail, isPhone, normalizePhone } = require('../utils/validators');
+
+/* ====================== THỐNG KÊ ====================== */
+
+// GET /api/admin/statistics
+exports.statistics = async (req, res) => {
+    const [stats, statusCounts] = await Promise.all([
+        Order.getStatistics({ fromDate: req.query.from, toDate: req.query.to }),
+        Order.countByStatus()
+    ]);
+
+    const [[{ customer_count }]] = await db.query(
+        "SELECT COUNT(*) AS customer_count FROM users WHERE role = 'customer'");
+    const [[{ product_count }]] = await db.query(
+        'SELECT COUNT(*) AS product_count FROM products');
+
+    res.json({
+        success: true,
+        data: {
+            orderCount: stats.totals.order_count,
+            revenue: Number(stats.totals.revenue),
+            completedCount: stats.totals.completed_count,
+            cancelledCount: stats.totals.cancelled_count,
+            pendingCount: stats.totals.pending_count,
+            customerCount: customer_count,
+            productCount: product_count,
+            statusCounts,
+            byDay: stats.byDay.map((d) => ({ day: d.day, orders: d.orders, revenue: Number(d.revenue) })),
+            topProducts: stats.topProducts.map((p) => ({
+                name: p.product_name, quantity: Number(p.quantity), revenue: Number(p.revenue)
+            }))
+        }
+    });
+};
+
+/* ====================== QUẢN LÝ THỰC ĐƠN ====================== */
+
+function validateProduct(body) {
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    if (name.length < 2 || name.length > 150) throw new HttpError(400, 'Tên món ăn phải từ 2 đến 150 ký tự');
+
+    const categoryId = Number(body.categoryId);
+    if (!Number.isInteger(categoryId) || categoryId <= 0) throw new HttpError(400, 'Vui lòng chọn danh mục');
+
+    const price = Number(body.price);
+    if (!Number.isInteger(price) || price < 0) throw new HttpError(400, 'Giá bán phải là số nguyên không âm');
+
+    let salePrice = body.salePrice === '' || body.salePrice == null ? null : Number(body.salePrice);
+    if (salePrice !== null) {
+        if (!Number.isInteger(salePrice) || salePrice < 0) {
+            throw new HttpError(400, 'Giá khuyến mãi phải là số nguyên không âm');
+        }
+        if (salePrice >= price) throw new HttpError(400, 'Giá khuyến mãi phải nhỏ hơn giá gốc');
+    }
+
+    return {
+        categoryId,
+        name,
+        slug: typeof body.slug === 'string' && body.slug.trim() ? toSlug(body.slug) : toSlug(name),
+        description: typeof body.description === 'string' ? body.description.trim().slice(0, 2000) : null,
+        ingredients: typeof body.ingredients === 'string' ? body.ingredients.trim().slice(0, 2000) : null,
+        price,
+        salePrice,
+        imageUrl: typeof body.imageUrl === 'string' && body.imageUrl.trim() ? body.imageUrl.trim().slice(0, 255) : null,
+        badge: typeof body.badge === 'string' && body.badge.trim() ? body.badge.trim().slice(0, 30) : null,
+        isAvailable: body.isAvailable !== false
+    };
+}
+
+// GET /api/admin/products - gồm cả món đã ẩn
+exports.listProducts = async (req, res) => {
+    const result = await Product.search({
+        categorySlug: req.query.category || undefined,
+        keyword: (req.query.q || '').trim() || undefined,
+        page: Number(req.query.page) || 1,
+        limit: Number(req.query.limit) || 20,
+        sort: req.query.sort || 'newest',
+        includeUnavailable: true
+    });
+
+    res.json({
+        success: true,
+        data: result.items,
+        pagination: {
+            page: result.page, limit: result.limit, total: result.total,
+            totalPages: Math.ceil(result.total / result.limit) || 1
+        }
+    });
+};
+
+// POST /api/admin/products
+exports.createProduct = async (req, res) => {
+    const data = validateProduct(req.body);
+
+    if (!await Category.findById(data.categoryId)) throw new HttpError(400, 'Danh mục không tồn tại');
+    if (await Product.slugExists(data.slug)) {
+        throw new HttpError(409, 'Đã có món ăn khác dùng đường dẫn này, vui lòng đổi tên');
+    }
+
+    const id = await Product.create(data);
+    const product = await Product.findById(id);
+    res.status(201).json({ success: true, message: 'Đã thêm món ăn', data: product });
+};
+
+// PUT /api/admin/products/:id
+exports.updateProduct = async (req, res) => {
+    const id = Number(req.params.id);
+    const existing = await Product.findById(id);
+    if (!existing) throw new HttpError(404, 'Không tìm thấy món ăn');
+
+    const data = validateProduct(req.body);
+    if (!await Category.findById(data.categoryId)) throw new HttpError(400, 'Danh mục không tồn tại');
+    if (await Product.slugExists(data.slug, id)) {
+        throw new HttpError(409, 'Đã có món ăn khác dùng đường dẫn này, vui lòng đổi tên');
+    }
+
+    await Product.update(id, data);
+    res.json({ success: true, message: 'Đã cập nhật món ăn', data: await Product.findById(id) });
+};
+
+// PATCH /api/admin/products/:id/availability - ẩn/hiện món
+exports.toggleProduct = async (req, res) => {
+    const ok = await Product.setAvailability(Number(req.params.id), !!req.body.isAvailable);
+    if (!ok) throw new HttpError(404, 'Không tìm thấy món ăn');
+    res.json({
+        success: true,
+        message: req.body.isAvailable ? 'Đã hiển thị món ăn' : 'Đã ẩn món ăn khỏi thực đơn'
+    });
+};
+
+// DELETE /api/admin/products/:id
+exports.deleteProduct = async (req, res) => {
+    const id = Number(req.params.id);
+    const [[{ total }]] = await db.query(
+        'SELECT COUNT(*) AS total FROM order_items WHERE product_id = ?', [id]);
+
+    if (total > 0) {
+        throw new HttpError(400,
+            'Món ăn đã có trong đơn hàng nên không thể xóa. Hãy ẩn món khỏi thực đơn thay vì xóa.');
+    }
+
+    const ok = await Product.remove(id);
+    if (!ok) throw new HttpError(404, 'Không tìm thấy món ăn');
+    res.json({ success: true, message: 'Đã xóa món ăn' });
+};
+
+/* ====================== QUẢN LÝ DANH MỤC ====================== */
+
+// GET /api/admin/categories
+exports.listCategories = async (req, res) => {
+    const items = await Category.findAll({ includeInactive: true });
+    res.json({ success: true, data: items });
+};
+
+// POST /api/admin/categories
+exports.createCategory = async (req, res) => {
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    if (name.length < 2) throw new HttpError(400, 'Tên danh mục phải có ít nhất 2 ký tự');
+
+    const slug = toSlug(req.body.slug || name);
+    if (await Category.findBySlug(slug)) throw new HttpError(409, 'Danh mục này đã tồn tại');
+
+    const id = await Category.create({
+        name, slug,
+        icon: (req.body.icon || '').trim().slice(0, 255) || null,
+        sortOrder: Number(req.body.sortOrder) || 0
+    });
+    res.status(201).json({ success: true, message: 'Đã thêm danh mục', data: await Category.findById(id) });
+};
+
+// PUT /api/admin/categories/:id
+exports.updateCategory = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!await Category.findById(id)) throw new HttpError(404, 'Không tìm thấy danh mục');
+
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    if (name.length < 2) throw new HttpError(400, 'Tên danh mục phải có ít nhất 2 ký tự');
+
+    const slug = toSlug(req.body.slug || name);
+    const other = await Category.findBySlug(slug);
+    if (other && other.id !== id) throw new HttpError(409, 'Danh mục này đã tồn tại');
+
+    await Category.update(id, {
+        name, slug,
+        icon: (req.body.icon || '').trim().slice(0, 255) || null,
+        sortOrder: Number(req.body.sortOrder) || 0,
+        isActive: req.body.isActive !== false
+    });
+    res.json({ success: true, message: 'Đã cập nhật danh mục', data: await Category.findById(id) });
+};
+
+// DELETE /api/admin/categories/:id
+exports.deleteCategory = async (req, res) => {
+    const id = Number(req.params.id);
+    const count = await Category.countProducts(id);
+    if (count > 0) {
+        throw new HttpError(400, `Danh mục đang có ${count} món ăn. Hãy chuyển hoặc xóa các món trước.`);
+    }
+    const ok = await Category.remove(id);
+    if (!ok) throw new HttpError(404, 'Không tìm thấy danh mục');
+    res.json({ success: true, message: 'Đã xóa danh mục' });
+};
+
+/* ====================== QUẢN LÝ KHÁCH HÀNG ====================== */
+
+// GET /api/admin/customers
+exports.listCustomers = async (req, res) => {
+    const keyword = (req.query.q || '').trim();
+    const role = ['customer', 'staff', 'admin'].includes(req.query.role) ? req.query.role : null;
+
+    const where = [];
+    const params = [];
+    if (role) { where.push('u.role = ?'); params.push(role); }
+    if (keyword) {
+        where.push('(u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)');
+        const like = `%${keyword}%`;
+        params.push(like, like, like);
+    }
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 50);
+    const page = Math.max(Number(req.query.page) || 1, 1);
+
+    const [rows] = await db.query(
+        `SELECT u.id, u.full_name, u.email, u.phone, u.role, u.status, u.created_at,
+                (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS order_count,
+                (SELECT COALESCE(SUM(o.total), 0) FROM orders o WHERE o.user_id = u.id AND o.status = 'completed') AS total_spent
+         FROM users u ${whereSql} ORDER BY u.created_at DESC LIMIT ? OFFSET ?`,
+        [...params, limit, (page - 1) * limit]);
+
+    const [[{ total }]] = await db.query(`SELECT COUNT(*) AS total FROM users u ${whereSql}`, params);
+
+    res.json({
+        success: true,
+        data: rows.map((u) => ({
+            id: u.id, fullName: u.full_name, email: u.email, phone: u.phone,
+            role: u.role, status: u.status, createdAt: u.created_at,
+            orderCount: u.order_count, totalSpent: Number(u.total_spent)
+        })),
+        pagination: { page, limit, total, totalPages: Math.ceil(total / limit) || 1 }
+    });
+};
+
+// PATCH /api/admin/customers/:id/status - khóa / mở khóa tài khoản
+exports.setCustomerStatus = async (req, res) => {
+    const id = Number(req.params.id);
+    const status = req.body.status === 'locked' ? 'locked' : 'active';
+
+    if (id === Number(req.user.id)) throw new HttpError(400, 'Bạn không thể tự khóa tài khoản của mình');
+
+    const [[target]] = await db.query('SELECT role FROM users WHERE id = ?', [id]);
+    if (!target) throw new HttpError(404, 'Không tìm thấy tài khoản');
+    if (target.role === 'admin') throw new HttpError(400, 'Không thể khóa tài khoản quản trị viên khác');
+
+    await db.query('UPDATE users SET status = ? WHERE id = ?', [status, id]);
+    res.json({ success: true, message: status === 'locked' ? 'Đã khóa tài khoản' : 'Đã mở khóa tài khoản' });
+};
+
+// PATCH /api/admin/customers/:id/role - đổi vai trò
+exports.setCustomerRole = async (req, res) => {
+    const id = Number(req.params.id);
+    const role = req.body.role;
+    if (!['customer', 'staff', 'admin'].includes(role)) throw new HttpError(400, 'Vai trò không hợp lệ');
+    if (id === Number(req.user.id)) throw new HttpError(400, 'Bạn không thể tự đổi vai trò của mình');
+
+    const [result] = await db.query('UPDATE users SET role = ? WHERE id = ?', [role, id]);
+    if (result.affectedRows === 0) throw new HttpError(404, 'Không tìm thấy tài khoản');
+
+    res.json({ success: true, message: 'Đã cập nhật vai trò' });
+};
+
+/* ====================== QUẢN LÝ CỬA HÀNG ====================== */
+
+// GET /api/admin/store
+exports.getStore = async (req, res) => {
+    const store = await Store.get();
+    res.json({ success: true, data: store });
+};
+
+// PUT /api/admin/store
+exports.updateStore = async (req, res) => {
+    const { name, address, phone, email, openTime, closeTime } = req.body || {};
+
+    if (typeof name !== 'string' || name.trim().length < 2) throw new HttpError(400, 'Vui lòng nhập tên cửa hàng');
+    if (typeof address !== 'string' || address.trim().length < 5) throw new HttpError(400, 'Vui lòng nhập địa chỉ cửa hàng');
+    if (!isPhone(phone)) throw new HttpError(400, 'Số điện thoại không hợp lệ');
+    if (!isEmail(email)) throw new HttpError(400, 'Email không đúng định dạng');
+
+    const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/;
+    if (!TIME_RE.test(openTime || '') || !TIME_RE.test(closeTime || '')) {
+        throw new HttpError(400, 'Giờ mở cửa và đóng cửa phải theo định dạng HH:MM');
+    }
+    if (closeTime <= openTime) throw new HttpError(400, 'Giờ đóng cửa phải sau giờ mở cửa');
+
+    const deliveryFee = Number(req.body.deliveryFee);
+    if (!Number.isInteger(deliveryFee) || deliveryFee < 0) {
+        throw new HttpError(400, 'Phí giao hàng phải là số nguyên không âm');
+    }
+
+    await Store.save({
+        name: name.trim(),
+        logoUrl: (req.body.logoUrl || '').trim().slice(0, 255) || null,
+        address: address.trim(),
+        phone: normalizePhone(phone),
+        email: email.trim().toLowerCase(),
+        openTime: openTime.length === 5 ? `${openTime}:00` : openTime,
+        closeTime: closeTime.length === 5 ? `${closeTime}:00` : closeTime,
+        deliveryFee,
+        isOpen: req.body.isOpen !== false
+    });
+
+    res.json({ success: true, message: 'Cập nhật thông tin cửa hàng thành công', data: await Store.get() });
+};
+
+// PATCH /api/admin/store/status - mở / tạm ngưng nhận đơn
+exports.setStoreStatus = async (req, res) => {
+    const isOpen = !!req.body.isOpen;
+
+    // Cảnh báo nếu còn đơn chưa hoàn tất, trừ khi admin đã xác nhận
+    if (!isOpen && !req.body.force) {
+        const [[{ total }]] = await db.query(
+            "SELECT COUNT(*) AS total FROM orders WHERE status IN ('pending','preparing','delivering')");
+        if (total > 0) {
+            return res.status(409).json({
+                success: false,
+                requiresConfirm: true,
+                message: `Cửa hàng đang có ${total} đơn hàng chưa hoàn tất. Bạn có chắc muốn tạm ngưng hoạt động?`
+            });
+        }
+    }
+
+    await Store.setOpen(isOpen);
+    res.json({
+        success: true,
+        message: isOpen ? 'Cửa hàng đã mở cửa' : 'Cửa hàng đã tạm ngưng nhận đơn'
+    });
+};
+
+/* ====================== QUẢN LÝ MÃ GIẢM GIÁ ====================== */
+
+// GET /api/admin/promotions
+exports.listPromotions = async (req, res) => {
+    const items = await Promotion.findAll();
+    res.json({ success: true, data: items });
+};
+
+// POST /api/admin/promotions
+exports.createPromotion = async (req, res) => {
+    const code = String(req.body.code || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{3,30}$/.test(code)) {
+        throw new HttpError(400, 'Mã giảm giá chỉ gồm chữ in hoa và số, dài 3-30 ký tự');
+    }
+    if (await Promotion.findActiveByCode(code)) throw new HttpError(409, 'Mã giảm giá đã tồn tại');
+
+    const discountType = req.body.discountType === 'fixed' ? 'fixed' : 'percent';
+    const discountValue = Number(req.body.discountValue);
+    if (!Number.isInteger(discountValue) || discountValue <= 0) {
+        throw new HttpError(400, 'Giá trị giảm phải là số nguyên dương');
+    }
+    if (discountType === 'percent' && discountValue > 100) {
+        throw new HttpError(400, 'Giảm theo phần trăm không được vượt quá 100');
+    }
+    if (!req.body.startsAt || !req.body.endsAt) throw new HttpError(400, 'Vui lòng chọn thời gian hiệu lực');
+    if (new Date(req.body.endsAt) <= new Date(req.body.startsAt)) {
+        throw new HttpError(400, 'Ngày kết thúc phải sau ngày bắt đầu');
+    }
+
+    const id = await Promotion.create({
+        code,
+        description: (req.body.description || '').trim().slice(0, 255) || null,
+        discountType,
+        discountValue,
+        minOrder: Number(req.body.minOrder) || 0,
+        maxDiscount: req.body.maxDiscount ? Number(req.body.maxDiscount) : null,
+        startsAt: req.body.startsAt,
+        endsAt: req.body.endsAt,
+        usageLimit: req.body.usageLimit ? Number(req.body.usageLimit) : null,
+        isActive: req.body.isActive !== false
+    });
+
+    res.status(201).json({ success: true, message: 'Đã thêm mã giảm giá', data: { id, code } });
+};
+
+// PATCH /api/admin/promotions/:id/status
+exports.togglePromotion = async (req, res) => {
+    const ok = await Promotion.setActive(Number(req.params.id), !!req.body.isActive);
+    if (!ok) throw new HttpError(404, 'Không tìm thấy mã giảm giá');
+    res.json({ success: true, message: req.body.isActive ? 'Đã bật mã giảm giá' : 'Đã tắt mã giảm giá' });
+};
+
+// DELETE /api/admin/promotions/:id
+exports.deletePromotion = async (req, res) => {
+    const id = Number(req.params.id);
+    const [[{ total }]] = await db.query('SELECT COUNT(*) AS total FROM orders WHERE promotion_id = ?', [id]);
+    if (total > 0) throw new HttpError(400, 'Mã này đã được dùng trong đơn hàng, hãy tắt thay vì xóa.');
+
+    const ok = await Promotion.remove(id);
+    if (!ok) throw new HttpError(404, 'Không tìm thấy mã giảm giá');
+    res.json({ success: true, message: 'Đã xóa mã giảm giá' });
+};

@@ -1,0 +1,159 @@
+/**
+ * Kiểm thử các hàm xử lý độc lập (không cần cơ sở dữ liệu).
+ * Chạy: npm test
+ */
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'chuoi-bi-mat-chi-dung-cho-kiem-thu-0123456789abcdef';
+
+const test = require('node:test');
+const assert = require('node:assert');
+
+const { calculateDiscount } = require('../models/promotionModel');
+const Order = require('../models/orderModel');
+const { hashPassword, verifyPassword } = require('../utils/password');
+const { sign, verify } = require('../utils/jwt');
+const { isEmail, isPhone, normalizePhone, passwordError, toSlug } = require('../utils/validators');
+
+/* ============ Mã giảm giá ============ */
+
+const basePromo = {
+    id: 1, code: 'TEST', discount_type: 'percent', discount_value: 10,
+    min_order: 100000, max_discount: 30000, usage_limit: null, used_count: 0
+};
+
+test('Giảm theo phần trăm được tính đúng', () => {
+    const result = calculateDiscount(basePromo, 200000);
+    assert.strictEqual(result.discount, 20000);
+    assert.strictEqual(result.error, null);
+});
+
+test('Giảm theo phần trăm bị chặn bởi mức giảm tối đa', () => {
+    const result = calculateDiscount(basePromo, 1000000);
+    assert.strictEqual(result.discount, 30000);
+});
+
+test('Từ chối khi đơn hàng chưa đạt giá trị tối thiểu', () => {
+    const result = calculateDiscount(basePromo, 50000);
+    assert.strictEqual(result.discount, 0);
+    assert.match(result.error, /100.000đ/);
+});
+
+test('Từ chối khi mã đã hết lượt sử dụng', () => {
+    const result = calculateDiscount({ ...basePromo, usage_limit: 5, used_count: 5 }, 200000);
+    assert.strictEqual(result.discount, 0);
+    assert.match(result.error, /hết lượt/);
+});
+
+test('Từ chối khi mã không tồn tại', () => {
+    const result = calculateDiscount(null, 200000);
+    assert.strictEqual(result.discount, 0);
+    assert.match(result.error, /không tồn tại|hết hạn/);
+});
+
+test('Giảm số tiền cố định được tính đúng', () => {
+    const promo = { ...basePromo, discount_type: 'fixed', discount_value: 20000, max_discount: null, min_order: 0 };
+    assert.strictEqual(calculateDiscount(promo, 150000).discount, 20000);
+});
+
+test('Số tiền giảm không vượt quá giá trị đơn hàng', () => {
+    const promo = { ...basePromo, discount_type: 'fixed', discount_value: 500000, max_discount: null, min_order: 0 };
+    assert.strictEqual(calculateDiscount(promo, 80000).discount, 80000);
+});
+
+test('Giảm theo phần trăm luôn làm tròn xuống', () => {
+    const promo = { ...basePromo, discount_value: 10, min_order: 0, max_discount: null };
+    assert.strictEqual(calculateDiscount(promo, 99999).discount, 9999);
+});
+
+/* ============ Trạng thái đơn hàng ============ */
+
+test('Thứ tự chuyển trạng thái đúng theo đặc tả', () => {
+    assert.strictEqual(Order.NEXT_STATUS.pending, 'preparing');
+    assert.strictEqual(Order.NEXT_STATUS.preparing, 'delivering');
+    assert.strictEqual(Order.NEXT_STATUS.delivering, 'completed');
+});
+
+test('Đơn đã hoàn thành hoặc đã hủy không có trạng thái kế tiếp', () => {
+    assert.strictEqual(Order.NEXT_STATUS.completed, undefined);
+    assert.strictEqual(Order.NEXT_STATUS.cancelled, undefined);
+});
+
+test('Chỉ hủy được đơn ở trạng thái chờ xác nhận hoặc đang chế biến', () => {
+    assert.deepStrictEqual(Order.CANCELLABLE, ['pending', 'preparing']);
+    assert.ok(!Order.CANCELLABLE.includes('delivering'));
+    assert.ok(!Order.CANCELLABLE.includes('completed'));
+});
+
+test('Mỗi trạng thái đều có nhãn tiếng Việt', () => {
+    ['pending', 'preparing', 'delivering', 'completed', 'cancelled'].forEach((status) => {
+        assert.ok(Order.STATUS_LABEL[status], `thiếu nhãn cho ${status}`);
+    });
+});
+
+/* ============ Mật khẩu ============ */
+
+test('Mật khẩu được băm và kiểm tra đúng', () => {
+    const hash = hashPassword('MatKhau123');
+    assert.ok(hash.startsWith('scrypt$'));
+    assert.strictEqual(verifyPassword('MatKhau123', hash), true);
+    assert.strictEqual(verifyPassword('MatKhau124', hash), false);
+});
+
+test('Hai lần băm cùng một mật khẩu cho kết quả khác nhau', () => {
+    assert.notStrictEqual(hashPassword('MatKhau123'), hashPassword('MatKhau123'));
+});
+
+test('Chuỗi băm hỏng không làm chương trình dừng', () => {
+    assert.strictEqual(verifyPassword('abc', 'khong-dung-dinh-dang'), false);
+    assert.strictEqual(verifyPassword('abc', ''), false);
+});
+
+/* ============ Token đăng nhập ============ */
+
+test('Token hợp lệ đọc lại được thông tin', () => {
+    const token = sign({ sub: 7, role: 'admin' });
+    const payload = verify(token);
+    assert.strictEqual(payload.sub, 7);
+    assert.strictEqual(payload.role, 'admin');
+});
+
+test('Token bị sửa nội dung thì không hợp lệ', () => {
+    const token = sign({ sub: 7, role: 'customer' });
+    const [header, , signature] = token.split('.');
+    const forged = Buffer.from(JSON.stringify({
+        sub: 7, role: 'admin', exp: Math.floor(Date.now() / 1000) + 600
+    })).toString('base64url');
+    assert.strictEqual(verify(`${header}.${forged}.${signature}`), null);
+});
+
+test('Token sai định dạng trả về null', () => {
+    assert.strictEqual(verify('abc'), null);
+    assert.strictEqual(verify(''), null);
+});
+
+/* ============ Kiểm tra dữ liệu đầu vào ============ */
+
+test('Kiểm tra email', () => {
+    assert.ok(isEmail('nguoidung@example.com'));
+    assert.ok(!isEmail('thieu-a-cong'));
+    assert.ok(!isEmail('a@b'));
+});
+
+test('Kiểm tra và chuẩn hóa số điện thoại', () => {
+    assert.ok(isPhone('0912345678'));
+    assert.ok(isPhone('+84912345678'));
+    assert.ok(!isPhone('123'));
+    assert.strictEqual(normalizePhone('+84912345678'), '0912345678');
+});
+
+test('Kiểm tra độ mạnh mật khẩu', () => {
+    assert.strictEqual(passwordError('matkhau123'), null);
+    assert.match(passwordError('ngan1'), /8 ký tự/);
+    assert.match(passwordError('chitoancochu'), /chữ và số/);
+    assert.match(passwordError('12345678'), /chữ và số/);
+});
+
+test('Tạo đường dẫn không dấu từ tên tiếng Việt', () => {
+    assert.strictEqual(toSlug('Gà rán 2 miếng'), 'ga-ran-2-mieng');
+    assert.strictEqual(toSlug('Bánh mì Đặc biệt'), 'banh-mi-dac-biet');
+    assert.strictEqual(toSlug('  Khoai tây  chiên  '), 'khoai-tay-chien');
+});
