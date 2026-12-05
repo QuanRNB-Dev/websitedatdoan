@@ -12,3 +12,6 @@ logs/
 # System files
 .DS_Store
 Thumbs.db
+
+#ca.pem
+ca.pem
