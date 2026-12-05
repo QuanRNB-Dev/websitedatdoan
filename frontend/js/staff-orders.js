@@ -59,7 +59,7 @@ async function loadOrders(page = 1) {
             return;
         }
 
-        const paymentLabels = { cod: 'COD', ewallet: 'Ví điện tử', card: 'Thẻ' };
+        const paymentLabels = { cod: 'COD', ewallet: 'ZaloPay', card: 'Thẻ ATM/Credit' };
         const paymentStatus = { unpaid: 'Chưa TT', paid: 'Đã TT', failed: 'TT lỗi' };
 
         tableBody.innerHTML = result.data.map((order) => {
@@ -147,7 +147,8 @@ async function openOrderModal(id) {
 
         const items = order.items.map((item) => `
             <div class="flex-between" style="padding:8px 0; border-bottom:1px solid var(--line)">
-                <span>${escapeHtml(item.name)} <span class="text-muted">× ${item.quantity}</span></span>
+                <span>${escapeHtml(item.name)} <span class="text-muted">× ${item.quantity}</span>
+                    ${item.optionsText ? `<br /><span class="text-muted" style="font-size:12.5px">${escapeHtml(item.optionsText)}</span>` : ''}</span>
                 <span style="font-weight:700">${formatPrice(item.lineTotal)}</span>
             </div>`).join('');
 
@@ -159,7 +160,7 @@ async function openOrderModal(id) {
                 ${entry.note ? '<br />' + escapeHtml(entry.note) : ''}
             </p>`).join('');
 
-        const methods = { cod: 'Khi nhận hàng (COD)', ewallet: 'Ví điện tử', card: 'Thẻ ngân hàng' };
+        const methods = { cod: 'Khi nhận hàng (COD)', ewallet: 'ZaloPay', card: 'Thẻ ATM/Credit' };
         const paymentStatuses = { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán', failed: 'Thanh toán thất bại' };
 
         modalContent.innerHTML = `

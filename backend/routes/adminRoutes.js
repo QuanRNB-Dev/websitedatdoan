@@ -14,6 +14,9 @@ router.put('/products/:id', wrap(controller.updateProduct));
 router.patch('/products/:id/availability', wrap(controller.toggleProduct));
 router.delete('/products/:id', wrap(controller.deleteProduct));
 
+// Tải ảnh món ăn lên (lưu trong CSDL, trả về đường dẫn /api/images/:id)
+router.post('/uploads', wrap(require('../controllers/imageController').upload));
+
 // Danh mục
 router.get('/categories', wrap(controller.listCategories));
 router.post('/categories', wrap(controller.createCategory));

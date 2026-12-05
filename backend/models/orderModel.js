@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { normalizeOptions } = require('../config/productOptions');
 
 // Thứ tự chuyển trạng thái hợp lệ (theo đặc tả trong báo cáo)
 const NEXT_STATUS = {
@@ -33,16 +34,17 @@ function generateOrderCode() {
  * Tạo đơn hàng trong một giao dịch: đọc lại giá từ CSDL, trừ giỏ hàng,
  * ghi lịch sử trạng thái và bản ghi thanh toán.
  */
-async function createOrder({ userId, receiver, items, deliveryFee, promotion, paymentMethod, note }) {
+async function createOrder({ userId, receiver, items, deliveryFee, promotion, paymentMethod, note, expectedTotal = null }) {
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();
 
         // Khóa các dòng sản phẩm để giá không đổi giữa chừng
-        const productIds = items.map((i) => i.productId);
+        const productIds = [...new Set(items.map((i) => i.productId))];
         const [products] = await conn.query(
-            `SELECT id, name, image_url, price, sale_price, is_available
-             FROM products WHERE id IN (?) FOR UPDATE`, [productIds]);
+            `SELECT p.id, p.name, p.image_url, p.price, p.sale_price, p.is_available, c.slug AS category_slug
+             FROM products p JOIN categories c ON c.id = p.category_id
+             WHERE p.id IN (?) FOR UPDATE`, [productIds]);
 
         const productMap = new Map(products.map((p) => [p.id, p]));
         const orderItems = [];
@@ -56,13 +58,17 @@ async function createOrder({ userId, receiver, items, deliveryFee, promotion, pa
             if (!product.is_available) {
                 throw Object.assign(new Error(`Món "${product.name}" đã ngừng phục vụ`), { status: 400 });
             }
-            const unitPrice = product.sale_price != null ? product.sale_price : product.price;
+            // Đơn giá = giá món (ưu tiên giá khuyến mãi) + tiền các tùy chọn có phí
+            const options = normalizeOptions(product.category_slug, item.options, { strict: false });
+            const basePrice = product.sale_price != null ? product.sale_price : product.price;
+            const unitPrice = basePrice + options.extraPrice;
             const lineTotal = unitPrice * item.quantity;
             subtotal += lineTotal;
             orderItems.push({
                 productId: product.id,
                 name: product.name,
                 image: product.image_url,
+                optionsText: options.text ? options.text.slice(0, 500) : null,
                 unitPrice,
                 quantity: item.quantity,
                 lineTotal
@@ -72,12 +78,25 @@ async function createOrder({ userId, receiver, items, deliveryFee, promotion, pa
         let discount = 0;
         let promotionId = null;
         if (promotion) {
-            discount = promotion.discount;
+            discount = Math.min(promotion.discount, subtotal + deliveryFee);
             promotionId = promotion.id;
-            await conn.query('UPDATE promotions SET used_count = used_count + 1 WHERE id = ?', [promotionId]);
+            // Chỉ tăng lượt dùng khi mã còn lượt: hai khách đặt cùng lúc không thể dùng quá giới hạn
+            const [used] = await conn.query(
+                `UPDATE promotions SET used_count = used_count + 1
+                 WHERE id = ? AND (usage_limit IS NULL OR used_count < usage_limit)`, [promotionId]);
+            if (used.affectedRows === 0) {
+                throw Object.assign(new Error('Mã giảm giá đã hết lượt sử dụng'), { status: 400 });
+            }
         }
 
         const total = Math.max(subtotal + deliveryFee - discount, 0);
+
+        // Khách đã xem hóa đơn với một tổng tiền khác: giá món hoặc phí giao vừa thay đổi
+        if (expectedTotal !== null && expectedTotal !== total) {
+            throw Object.assign(
+                new Error('Giá đơn hàng hoặc phí giao hàng vừa được cập nhật, vui lòng kiểm tra lại'),
+                { status: 409, code: 'PRICE_CHANGED' });
+        }
 
         // Mã đơn là duy nhất; thử lại nếu trùng
         let orderId = null;
@@ -101,9 +120,11 @@ async function createOrder({ userId, receiver, items, deliveryFee, promotion, pa
 
         for (const item of orderItems) {
             await conn.query(
-                `INSERT INTO order_items (order_id, product_id, product_name, product_image, unit_price, quantity, line_total)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
-                [orderId, item.productId, item.name, item.image, item.unitPrice, item.quantity, item.lineTotal]);
+                `INSERT INTO order_items (order_id, product_id, product_name, product_image, options_text,
+                    unit_price, quantity, line_total)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                [orderId, item.productId, item.name, item.image, item.optionsText,
+                 item.unitPrice, item.quantity, item.lineTotal]);
         }
 
         await conn.query(
@@ -146,7 +167,7 @@ async function findByCode(orderCode) {
 
 async function getItems(orderId) {
     const [rows] = await db.query(
-        `SELECT product_id, product_name, product_image, unit_price, quantity, line_total
+        `SELECT product_id, product_name, product_image, options_text, unit_price, quantity, line_total
          FROM order_items WHERE order_id = ? ORDER BY id ASC`, [orderId]);
     return rows;
 }

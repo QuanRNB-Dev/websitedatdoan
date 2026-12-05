@@ -1,11 +1,12 @@
 /* =========================================================
-   Trang giỏ hàng: xem, sửa số lượng, xóa món, nhập mã giảm giá
+   Trang giỏ hàng: xem, sửa số lượng, xóa món, nhập/chọn mã giảm giá
    ========================================================= */
 
 const cartContent = document.getElementById('cartContent');
 const cartSubtitle = document.getElementById('cartSubtitle');
 
 let promotionCode = sessionStorage.getItem('mcd_promo') || '';
+let availableVouchers = null; // tải một lần từ /api/promotions
 
 function renderEmpty() {
     cartSubtitle.textContent = '';
@@ -14,9 +15,42 @@ function renderEmpty() {
             <div class="empty-state">
                 <i class="fa-solid fa-cart-shopping"></i>
                 Giỏ hàng của bạn đang trống.
-                <a href="${pageUrl(`menu.html`)}" class="btn btn-primary">Xem thực đơn</a>
+                <a href="${pageUrl(`menu.html`)}" class="btn btn-primary">Tiếp tục mua sắm</a>
             </div>
         </div>`;
+}
+
+// Mô tả ngắn mức giảm của một voucher
+function voucherValue(v) {
+    if (v.discountType === 'freeship') return 'Miễn phí giao hàng';
+    if (v.discountType === 'percent') {
+        return `Giảm ${v.discountValue}%${v.maxDiscount != null ? ` (tối đa ${formatPrice(v.maxDiscount)})` : ''}`;
+    }
+    return `Giảm ${formatPrice(v.discountValue)}`;
+}
+
+function renderVoucherList(subtotal) {
+    if (!availableVouchers || !availableVouchers.length) return '';
+    return `
+      <div style="margin:-4px 0 14px">
+        <p class="text-muted" style="font-size:13.5px; font-weight:700; margin-bottom:7px">Voucher khả dụng:</p>
+        <div style="display:flex; flex-direction:column; gap:7px">
+          ${availableVouchers.map((v) => {
+              const missing = Math.max((v.minOrder || 0) - subtotal, 0);
+              return `
+              <button type="button" class="voucher-chip" data-code="${escapeHtml(v.code)}"
+                      style="text-align:left; border:2px dashed var(--line); background:#fffaf2; border-radius:12px;
+                             padding:8px 12px; cursor:pointer; font-family:inherit">
+                <strong style="color:var(--brand)">${escapeHtml(v.code)}</strong> · ${escapeHtml(voucherValue(v))}
+                <br /><span class="text-muted" style="font-size:12.5px">
+                  ${v.minOrder ? `Đơn từ ${formatPrice(v.minOrder)}` : 'Không yêu cầu giá trị tối thiểu'}
+                  · HSD ${new Date(String(v.endsAt).replace(' ', 'T')).toLocaleDateString('vi-VN')}
+                  ${missing > 0 ? `<br /><span style="color:var(--danger)">Cần mua thêm ${formatPrice(missing)}</span>` : ''}
+                </span>
+              </button>`;
+          }).join('')}
+        </div>
+      </div>`;
 }
 
 function renderCart(cart) {
@@ -25,10 +59,13 @@ function renderCart(cart) {
         return;
     }
 
+    const maxQuantity = cart.maxQuantity || MAX_ITEM_QUANTITY;
+    const hasUnavailable = cart.items.some((i) => !i.isAvailable);
     cartSubtitle.textContent = `Bạn đang có ${cart.itemCount} món trong giỏ hàng.`;
 
     const rows = cart.items.map((item) => `
-        <tr data-id="${item.productId}" ${item.isAvailable ? '' : 'style="opacity:.6"'}>
+        <tr data-id="${item.productId}" data-key="${escapeHtml(item.optionsKey || '')}"
+            ${item.isAvailable ? '' : 'style="opacity:.65"'}>
             <td>
                 <div style="display:flex; align-items:center; gap:13px">
                     <img src="${escapeHtml(item.imageUrl || '/assets/images/products/_placeholder.svg')}"
@@ -38,7 +75,8 @@ function renderCart(cart) {
                     <div>
                         <a href="${pageUrl(`product.html?slug=${encodeURIComponent(item.slug)}`)}"
                            style="font-weight:800; color:var(--ink)">${escapeHtml(item.name)}</a>
-                        ${item.isAvailable ? '' : '<br /><span class="badge badge-cancelled">Ngừng phục vụ</span>'}
+                        ${item.optionsText ? `<br /><span class="text-muted" style="font-size:13px">${escapeHtml(item.optionsText)}</span>` : ''}
+                        ${item.isAvailable ? '' : '<br /><span class="badge badge-cancelled">Món ăn này hiện đã hết hàng</span>'}
                     </div>
                 </div>
             </td>
@@ -46,8 +84,8 @@ function renderCart(cart) {
             <td>
                 <div class="qty-control">
                     <button type="button" data-action="decrease" aria-label="Giảm">−</button>
-                    <input type="number" value="${item.quantity}" min="1" max="99"
-                           data-action="input" aria-label="Số lượng" />
+                    <input type="number" value="${item.quantity}" min="1" max="${maxQuantity}"
+                           data-action="input" data-current="${item.quantity}" aria-label="Số lượng" />
                     <button type="button" data-action="increase" aria-label="Tăng">+</button>
                 </div>
             </td>
@@ -63,16 +101,18 @@ function renderCart(cart) {
         ? `<div class="flex-between" style="background:#dcf5e5; border-radius:12px; padding:12px 16px; margin-bottom:14px">
              <span style="font-weight:700; color:#1f7a45">
                <i class="fa-solid fa-ticket"></i> Đã áp dụng mã ${escapeHtml(cart.promotion.code)}
+               <br /><span style="font-weight:600; font-size:13.5px">Được giảm ${formatPrice(cart.promotion.discount)}</span>
              </span>
-             <button type="button" class="btn btn-ghost btn-sm" id="removePromo">Bỏ mã</button>
+             <button type="button" class="btn btn-ghost btn-sm" id="removePromo">Gỡ mã</button>
            </div>`
-        : `<form id="promoForm" style="display:flex; gap:9px; margin-bottom:14px">
+        : `<form id="promoForm" style="display:flex; gap:9px; margin-bottom:8px">
              <input type="text" id="promoInput" placeholder="Nhập mã giảm giá"
                     style="flex:1; padding:11px 15px; border:2px solid var(--line); border-radius:12px;
                            font-family:inherit; font-size:14.5px; outline:none; text-transform:uppercase" />
-             <button type="submit" class="btn btn-outline btn-sm">Áp dụng</button>
+             <button type="submit" class="btn btn-outline btn-sm" style="white-space:nowrap">Áp dụng</button>
            </form>
-           <p class="form-error" id="promoError"></p>`;
+           <p class="form-error" id="promoError"></p>
+           ${renderVoucherList(cart.subtotal)}`;
 
     cartContent.innerHTML = `
       <div style="display:grid; grid-template-columns: 1fr minmax(290px, 340px); gap:22px; align-items:start">
@@ -100,45 +140,86 @@ function renderCart(cart) {
           <h2 class="card-title"><i class="fa-solid fa-receipt"></i> Tóm tắt đơn hàng</h2>
           ${promoBlock}
           <div class="summary-row"><span>Tạm tính</span><span>${formatPrice(cart.subtotal)}</span></div>
+          <div class="summary-row discount"><span>Giảm giá</span><span>${cart.discount > 0 ? '−' : ''}${formatPrice(cart.discount)}</span></div>
           <div class="summary-row"><span>Phí giao hàng</span><span>${formatPrice(cart.deliveryFee)}</span></div>
-          ${cart.discount > 0 ? `<div class="summary-row discount"><span>Giảm giá</span><span>−${formatPrice(cart.discount)}</span></div>` : ''}
           <div class="summary-total"><span>Tổng cộng</span><span>${formatPrice(cart.total)}</span></div>
-          <button type="button" class="btn btn-primary btn-block mt-16" id="checkoutButton">
-            Tiến hành đặt hàng <i class="fa-solid fa-arrow-right"></i>
+          ${hasUnavailable ? `<p class="form-error" style="margin-top:12px">
+              Giỏ hàng có món đã hết hàng. Vui lòng xóa món đó để tiếp tục thanh toán.</p>` : ''}
+          <button type="button" class="btn btn-primary btn-block mt-16" id="checkoutButton"
+                  ${hasUnavailable ? 'disabled' : ''}>
+            Thanh toán <i class="fa-solid fa-arrow-right"></i>
           </button>
         </div>
       </div>`;
 
-    bindCartEvents(cart);
+    bindCartEvents(cart, maxQuantity);
 }
 
-function bindCartEvents(cart) {
+// Hỏi lại trước khi xóa một món (US-0303)
+async function confirmRemove(productId, optionsKey, name) {
+    const confirmed = await confirmDialog({
+        title: 'Xóa món khỏi giỏ hàng?',
+        message: `Bạn có chắc muốn xóa "${name}" khỏi giỏ hàng không?`,
+        confirmText: 'Đồng ý',
+        danger: true
+    });
+    if (confirmed) await updateQuantity(productId, optionsKey, 0);
+}
+
+function bindCartEvents(cart, maxQuantity) {
     const tbody = document.getElementById('cartTableBody');
+    const findItem = (row) => cart.items.find((i) => i.productId === Number(row.dataset.id)
+        && (i.optionsKey || '') === row.dataset.key);
 
     tbody.addEventListener('click', async (event) => {
         const button = event.target.closest('button[data-action]');
         if (!button) return;
 
         const row = button.closest('tr');
-        const productId = Number(row.dataset.id);
-        const input = row.querySelector('input[data-action="input"]');
+        const item = findItem(row);
+        if (!item) return;
         const action = button.dataset.action;
 
         if (action === 'remove') {
-            await updateQuantity(productId, 0);
+            await confirmRemove(item.productId, item.optionsKey || '', item.name);
             return;
         }
-        const current = Number(input.value) || 1;
-        const next = action === 'increase' ? Math.min(current + 1, 99) : Math.max(current - 1, 0);
-        await updateQuantity(productId, next);
+        if (action === 'increase') {
+            if (item.quantity >= maxQuantity) {
+                showToast(`Số lượng tối đa cho mỗi món là ${maxQuantity}`, 'error');
+                return;
+            }
+            await updateQuantity(item.productId, item.optionsKey || '', item.quantity + 1);
+            return;
+        }
+        // Giảm từ 1 xuống 0 nghĩa là xóa món: hỏi lại trước
+        if (item.quantity <= 1) {
+            await confirmRemove(item.productId, item.optionsKey || '', item.name);
+            return;
+        }
+        await updateQuantity(item.productId, item.optionsKey || '', item.quantity - 1);
     });
 
     tbody.addEventListener('change', async (event) => {
         const input = event.target.closest('input[data-action="input"]');
         if (!input) return;
-        const productId = Number(input.closest('tr').dataset.id);
-        const value = Math.min(Math.max(Number(input.value) || 1, 0), 99);
-        await updateQuantity(productId, value);
+        const item = findItem(input.closest('tr'));
+        if (!item) return;
+
+        const raw = input.value.trim();
+        const value = Number(raw);
+        // Số lượng 0, số âm, số lẻ hoặc không phải số: báo lỗi và giữ nguyên số cũ
+        if (raw === '' || !Number.isInteger(value) || value <= 0) {
+            showToast('Số lượng không hợp lệ', 'error');
+            input.value = input.dataset.current;
+            return;
+        }
+        if (value > maxQuantity) {
+            showToast(`Số lượng tối đa cho mỗi món là ${maxQuantity}`, 'error');
+            input.value = input.dataset.current;
+            return;
+        }
+        await updateQuantity(item.productId, item.optionsKey || '', value);
     });
 
     document.getElementById('clearCartButton').addEventListener('click', async () => {
@@ -162,48 +243,59 @@ function bindCartEvents(cart) {
             setTimeout(() => Auth.requireLogin(pageUrl('checkout.html')), 700);
             return;
         }
-        const unavailable = cart.items.filter((i) => !i.isAvailable);
-        if (unavailable.length) {
-            showToast('Vui lòng xóa các món đã ngừng phục vụ trước khi đặt hàng', 'error');
+        if (cart.items.some((i) => !i.isAvailable)) {
+            showToast('Vui lòng xóa các món đã hết hàng trước khi thanh toán', 'error');
             return;
         }
         window.location.href = pageUrl('checkout.html');
     });
 
+    async function applyCode(code) {
+        const errorEl = document.getElementById('promoError');
+        if (errorEl) errorEl.textContent = '';
+
+        if (!code) {
+            if (errorEl) errorEl.textContent = 'Vui lòng nhập mã giảm giá.';
+            return;
+        }
+        if (!Auth.isLoggedIn()) {
+            if (errorEl) errorEl.textContent = 'Vui lòng đăng nhập để sử dụng mã giảm giá.';
+            return;
+        }
+
+        try {
+            await Api.post('/cart/apply-promotion', { code });
+            promotionCode = code;
+            sessionStorage.setItem('mcd_promo', code);
+            showToast('Áp dụng mã giảm giá thành công', 'success');
+            loadCart();
+        } catch (error) {
+            // Tổng tiền giữ nguyên, chỉ hiện thông báo lỗi
+            if (errorEl) errorEl.textContent = error.message;
+        }
+    }
+
     const promoForm = document.getElementById('promoForm');
     if (promoForm) {
-        promoForm.addEventListener('submit', async (event) => {
+        promoForm.addEventListener('submit', (event) => {
             event.preventDefault();
-            const code = document.getElementById('promoInput').value.trim().toUpperCase();
-            const errorEl = document.getElementById('promoError');
-            errorEl.textContent = '';
-
-            if (!code) {
-                errorEl.textContent = 'Vui lòng nhập mã giảm giá.';
-                return;
-            }
-            if (!Auth.isLoggedIn()) {
-                errorEl.textContent = 'Vui lòng đăng nhập để sử dụng mã giảm giá.';
-                return;
-            }
-
-            try {
-                await Api.post('/cart/apply-promotion', { code });
-                promotionCode = code;
-                sessionStorage.setItem('mcd_promo', code);
-                showToast('Áp dụng mã giảm giá thành công', 'success');
-                loadCart();
-            } catch (error) {
-                errorEl.textContent = error.message;
-            }
+            applyCode(document.getElementById('promoInput').value.trim().toUpperCase());
         });
     }
+
+    cartContent.querySelectorAll('.voucher-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            const input = document.getElementById('promoInput');
+            if (input) input.value = chip.dataset.code;
+            applyCode(chip.dataset.code);
+        });
+    });
 
     const removePromo = document.getElementById('removePromo');
     if (removePromo) {
         removePromo.addEventListener('click', () => {
             clearPromotion();
-            showToast('Đã bỏ mã giảm giá', 'info');
+            showToast('Đã gỡ mã giảm giá', 'info');
             loadCart();
         });
     }
@@ -214,19 +306,30 @@ function clearPromotion() {
     sessionStorage.removeItem('mcd_promo');
 }
 
-async function updateQuantity(productId, quantity) {
+async function updateQuantity(productId, optionsKey, quantity) {
     try {
-        await Cart.setQuantity(productId, quantity);
-        if (quantity === 0) showToast('Đã xóa món khỏi giỏ hàng', 'info');
+        await Cart.setQuantity(productId, quantity, optionsKey);
+        if (quantity === 0) showToast('Đã xóa món ăn khỏi giỏ hàng', 'info');
         loadCart();
     } catch (error) {
         showToast(error.message, 'error');
+        loadCart();
+    }
+}
+
+async function loadVouchers() {
+    if (availableVouchers !== null) return;
+    try {
+        const result = await Api.get('/promotions');
+        availableVouchers = result.data || [];
+    } catch {
+        availableVouchers = []; // không tải được thì vẫn nhập mã bằng tay được
     }
 }
 
 async function loadCart() {
     try {
-        const cart = await Cart.get(promotionCode || undefined);
+        const [cart] = await Promise.all([Cart.get(promotionCode || undefined), loadVouchers()]);
         // Mã không còn hợp lệ thì bỏ đi để không gây nhầm lẫn
         if (promotionCode && cart.promotionError) {
             showToast(cart.promotionError, 'error');

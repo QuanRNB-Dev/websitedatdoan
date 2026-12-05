@@ -12,6 +12,7 @@ const Order = require('../models/orderModel');
 const { hashPassword, verifyPassword } = require('../utils/password');
 const { sign, verify } = require('../utils/jwt');
 const { isEmail, isPhone, normalizePhone, passwordError, toSlug } = require('../utils/validators');
+const { normalizeOptions, getOptionsForCategory } = require('../config/productOptions');
 
 /* ============ Mã giảm giá ============ */
 
@@ -62,6 +63,54 @@ test('Số tiền giảm không vượt quá giá trị đơn hàng', () => {
 test('Giảm theo phần trăm luôn làm tròn xuống', () => {
     const promo = { ...basePromo, discount_value: 10, min_order: 0, max_discount: null };
     assert.strictEqual(calculateDiscount(promo, 99999).discount, 9999);
+});
+
+test('Báo số tiền còn thiếu khi đơn chưa đạt giá trị tối thiểu', () => {
+    const result = calculateDiscount(basePromo, 60000);
+    assert.strictEqual(result.shortfall, 40000);
+    assert.match(result.error, /cần mua thêm 40.000đ/i);
+});
+
+test('Mã miễn phí giao hàng giảm đúng bằng phí giao', () => {
+    const promo = { ...basePromo, discount_type: 'freeship', discount_value: 0, min_order: 0, max_discount: null };
+    assert.strictEqual(calculateDiscount(promo, 200000, 15000).discount, 15000);
+});
+
+test('Tổng tiền không âm: giảm tối đa bằng tiền hàng + phí giao', () => {
+    // Báo cáo US-0402: tạm tính + phí ship = 45.000đ, mã 50.000đ -> chỉ giảm 45.000đ
+    const promo = { ...basePromo, discount_type: 'fixed', discount_value: 50000, min_order: 0, max_discount: null };
+    assert.strictEqual(calculateDiscount(promo, 30000, 15000).discount, 45000);
+});
+
+/* ============ Tùy chọn món ============ */
+
+test('Món không có tùy chọn: khóa rỗng và giá không đổi', () => {
+    const result = normalizeOptions('mon-phu', {});
+    assert.deepStrictEqual(result, { selections: {}, key: '', text: '', extraPrice: 0 });
+    assert.deepStrictEqual(getOptionsForCategory('mon-phu'), []);
+});
+
+test('Không chọn gì thì dùng lựa chọn mặc định, giá không đổi', () => {
+    const result = normalizeOptions('combo', {});
+    assert.strictEqual(result.extraPrice, 0);
+    assert.strictEqual(result.key, 'comboDrink=coke;drinkSize=m;friesSize=m');
+});
+
+test('Tùy chọn có phí được cộng vào giá và khóa không phụ thuộc thứ tự chọn', () => {
+    const a = normalizeOptions('combo', { drinkSize: 'l', burgerExtra: ['bacon', 'cheese'] });
+    const b = normalizeOptions('combo', { burgerExtra: ['cheese', 'bacon'], drinkSize: 'l' });
+    assert.strictEqual(a.extraPrice, 5000 + 10000 + 15000);
+    assert.strictEqual(a.key, b.key);
+});
+
+test('Lựa chọn không tồn tại bị từ chối khi thêm món', () => {
+    assert.throws(() => normalizeOptions('combo', { comboDrink: 'pepsi' }), /không hợp lệ/);
+    assert.throws(() => normalizeOptions('burger', { nhomLa: 'x' }), /không hợp lệ/);
+});
+
+test('Đọc lại giỏ cũ: bỏ qua lựa chọn không còn tồn tại', () => {
+    const result = normalizeOptions('combo', { comboDrink: 'pepsi' }, { strict: false });
+    assert.deepStrictEqual(result.selections.comboDrink, ['coke']);
 });
 
 /* ============ Trạng thái đơn hàng ============ */

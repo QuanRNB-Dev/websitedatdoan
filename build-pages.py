@@ -374,6 +374,10 @@ ORDERS_BODY = """      <section class="page-wrap">
             <option value="completed">Hoàn thành</option>
             <option value="cancelled">Đã hủy</option>
           </select>
+          <label class="text-muted" for="filterFrom" style="font-weight:700">Từ ngày</label>
+          <input type="date" id="filterFrom" aria-label="Từ ngày" />
+          <label class="text-muted" for="filterTo" style="font-weight:700">Đến ngày</label>
+          <input type="date" id="filterTo" aria-label="Đến ngày" />
         </div>
 
         <div id="orderList">
@@ -710,6 +714,16 @@ ADMIN_PRODUCTS_BODY = """        <div class="admin-topbar">
                 <label for="productIngredients">Thành phần</label>
                 <textarea id="productIngredients"></textarea>
               </div>
+              <div class="field">
+                <label for="productImageFile">Hình ảnh</label>
+                <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap">
+                  <img id="productImagePreview" src="/assets/images/products/_placeholder.svg" alt="Ảnh xem trước"
+                       width="76" height="76" style="border-radius:12px; object-fit:cover; background:#fff6ea" />
+                  <input type="file" id="productImageFile"
+                         accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                </div>
+                <p class="field-hint">Chọn ảnh .jpg, .png hoặc .webp, tối đa 2 MB. Hoặc nhập đường dẫn ảnh bên dưới.</p>
+              </div>
               <div class="field-row">
                 <div class="field">
                   <label for="productImage">Đường dẫn ảnh</label>
@@ -889,6 +903,7 @@ ADMIN_PROMOTIONS_BODY = """        <div class="admin-topbar">
                   <select id="promoType">
                     <option value="percent">Theo phần trăm (%)</option>
                     <option value="fixed">Số tiền cố định (VND)</option>
+                    <option value="freeship">Miễn phí giao hàng</option>
                   </select>
                 </div>
                 <div class="field">

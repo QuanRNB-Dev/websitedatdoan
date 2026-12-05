@@ -125,7 +125,14 @@ async function slugExists(slug, exceptId = null) {
     return rows.length > 0;
 }
 
+// Tên món không phân biệt hoa/thường (theo collation của bảng)
+async function nameExists(name, exceptId = null) {
+    const [rows] = await db.query(
+        'SELECT id FROM products WHERE name = ? AND id <> ? LIMIT 1', [name, exceptId || 0]);
+    return rows.length > 0;
+}
+
 module.exports = {
     search, findBySlug, findById, findFeatured, findRelated,
-    create, update, setAvailability, remove, slugExists
+    create, update, setAvailability, remove, slugExists, nameExists
 };

@@ -15,6 +15,45 @@ function renderStars(value) {
     return '★'.repeat(rounded) + '☆'.repeat(5 - rounded);
 }
 
+// Khu vực tùy chỉnh món: radio cho nhóm chọn 1, checkbox cho nhóm chọn nhiều
+function renderOptions(groups) {
+    if (!groups || !groups.length) return '';
+    return `
+      <div class="product-options" id="productOptions">
+        <h3 style="font-size:17px; margin:18px 0 4px"><i class="fa-solid fa-sliders"></i> Tùy chỉnh món</h3>
+        ${groups.map((group) => `
+          <fieldset style="border:2px solid var(--line); border-radius:14px; padding:10px 14px; margin-top:10px">
+            <legend style="font-weight:800; padding:0 6px">
+              ${escapeHtml(group.label)}
+              <span class="text-muted" style="font-weight:600; font-size:13px">
+                ${group.type === 'single' ? '(chọn 1)' : '(không bắt buộc)'}</span>
+            </legend>
+            <div style="display:flex; flex-wrap:wrap; gap:8px 18px">
+              ${group.choices.map((choice) => `
+                <label class="checkbox-row" style="cursor:pointer; margin:0">
+                  <input type="${group.type === 'single' ? 'radio' : 'checkbox'}"
+                         name="opt-${escapeHtml(group.id)}" value="${escapeHtml(choice.id)}"
+                         data-group="${escapeHtml(group.id)}"
+                         ${group.type === 'single' && choice.default ? 'checked' : ''} />
+                  <span>${escapeHtml(choice.label)}${choice.price > 0
+                      ? ` <span class="text-muted">(+${formatPrice(choice.price)})</span>` : ''}</span>
+                </label>`).join('')}
+            </div>
+          </fieldset>`).join('')}
+      </div>`;
+}
+
+// Đọc các tùy chọn đang được chọn trên form
+function readSelections(groups) {
+    const selections = {};
+    (groups || []).forEach((group) => {
+        const checked = [...document.querySelectorAll(`input[data-group="${CSS.escape(group.id)}"]:checked`)]
+            .map((input) => input.value);
+        selections[group.id] = group.type === 'single' ? checked[0] : checked;
+    });
+    return selections;
+}
+
 function renderDetail(product) {
     const hasSale = product.sale_price != null;
     const image = product.image_url || PLACEHOLDER_IMAGE;
@@ -41,7 +80,7 @@ function renderDetail(product) {
         ${ratingHtml}
 
         <p style="font-size:30px; font-weight:900; color:var(--brand); margin-bottom:6px">
-          ${formatPrice(hasSale ? product.sale_price : product.price)}
+          <span id="productPrice">${formatPrice(hasSale ? product.sale_price : product.price)}</span>
           ${hasSale ? `<del style="font-size:19px; color:#b9a18b; font-weight:600; margin-left:10px">${formatPrice(product.price)}</del>` : ''}
         </p>
         ${hasSale ? `<p class="badge badge-completed" style="margin-bottom:14px">Tiết kiệm ${formatPrice(product.price - product.sale_price)}</p>` : ''}
@@ -56,11 +95,14 @@ function renderDetail(product) {
           <span class="text-muted">${escapeHtml(product.ingredients)}</span>
         </p>` : ''}
 
+        ${product.is_available ? renderOptions(product.options) : ''}
+
         ${product.is_available ? `
+        <p class="text-muted" id="optionsSummary" style="margin-top:12px; font-size:14px" hidden></p>
         <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:22px">
           <div class="qty-control">
             <button type="button" id="decreaseQty" aria-label="Giảm số lượng">−</button>
-            <input type="number" id="quantity" value="1" min="1" max="99" aria-label="Số lượng" />
+            <input type="number" id="quantity" value="1" min="1" max="${MAX_ITEM_QUANTITY}" aria-label="Số lượng" />
             <button type="button" id="increaseQty" aria-label="Tăng số lượng">+</button>
           </div>
           <button type="button" class="btn btn-primary" id="addToCartButton">
@@ -128,10 +170,31 @@ async function loadProduct() {
 
 function bindActions(product) {
     const quantityInput = document.getElementById('quantity');
+    const groups = product.options || [];
+    const basePrice = product.sale_price != null ? product.sale_price : product.price;
+
+    // Cập nhật giá ngay khi khách đổi tùy chọn có tính phí
+    function currentChoice() {
+        return groups.length ? CartOptions.describe(groups, readSelections(groups)) : null;
+    }
+    function refreshPrice() {
+        const chosen = currentChoice();
+        const extra = chosen ? chosen.extraPrice : 0;
+        document.getElementById('productPrice').textContent = formatPrice(basePrice + extra);
+        const summary = document.getElementById('optionsSummary');
+        if (summary && chosen) {
+            summary.hidden = !chosen.text;
+            summary.textContent = chosen.text ? `Bạn chọn: ${chosen.text}` : '';
+        }
+    }
+    const optionsBox = document.getElementById('productOptions');
+    if (optionsBox) optionsBox.addEventListener('change', refreshPrice);
+    refreshPrice();
 
     const clamp = () => {
         let value = Number(quantityInput.value) || 1;
-        value = Math.min(Math.max(value, 1), 99);
+        if (value > MAX_ITEM_QUANTITY) showToast(MAX_QUANTITY_MESSAGE, 'error');
+        value = Math.min(Math.max(Math.floor(value), 1), MAX_ITEM_QUANTITY);
         quantityInput.value = value;
         return value;
     };
@@ -140,13 +203,18 @@ function bindActions(product) {
         quantityInput.value = Math.max(Number(quantityInput.value) - 1, 1);
     });
     document.getElementById('increaseQty').addEventListener('click', () => {
-        quantityInput.value = Math.min(Number(quantityInput.value) + 1, 99);
+        const next = Number(quantityInput.value) + 1;
+        if (next > MAX_ITEM_QUANTITY) {
+            showToast(MAX_QUANTITY_MESSAGE, 'error');
+            return;
+        }
+        quantityInput.value = next;
     });
     quantityInput.addEventListener('change', clamp);
 
     async function addToCart() {
         const quantity = clamp();
-        await Cart.add(product, quantity);
+        await Cart.add(product, quantity, currentChoice());
     }
 
     document.getElementById('addToCartButton').addEventListener('click', async (event) => {
@@ -154,7 +222,7 @@ function bindActions(product) {
         setLoading(button, true, 'Đang thêm...');
         try {
             await addToCart();
-            showToast(`Đã thêm "${product.name}" vào giỏ hàng`, 'success');
+            showToast('Thêm món ăn vào giỏ hàng thành công', 'success');
         } catch (error) {
             showToast(error.message, 'error');
         } finally {

@@ -2,6 +2,7 @@ const Product = require('../models/productModel');
 const Category = require('../models/categoryModel');
 const Review = require('../models/reviewModel');
 const HttpError = require('../utils/httpError');
+const { getOptionsForCategory } = require('../config/productOptions');
 
 const toInt = (v) => {
     const n = Number(v);
@@ -49,7 +50,10 @@ exports.detail = async (req, res) => {
         Review.getAverage(product.id)
     ]);
 
-    res.json({ success: true, data: { ...product, related, reviews, rating } });
+    // Tùy chọn món (size nước, thêm phô mai...) theo danh mục; rỗng nếu món không có tùy chọn
+    const options = getOptionsForCategory(product.category_slug);
+
+    res.json({ success: true, data: { ...product, options, related, reviews, rating } });
 };
 
 // GET /api/categories
@@ -57,3 +61,4 @@ exports.categories = async (req, res) => {
     const items = await Category.findAll();
     res.json({ success: true, data: items });
 };
+ 

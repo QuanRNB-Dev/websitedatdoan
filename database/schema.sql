@@ -9,7 +9,7 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS reviews, payments, order_status_history, order_items, orders,
-  cart_items, carts, promotions, products, categories, addresses, users, store_info;
+  cart_items, carts, promotions, product_images, products, categories, addresses, users, store_info;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -85,6 +85,17 @@ CREATE TABLE products (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
+-- Ảnh món ăn do quản trị viên tải lên. Lưu trong CSDL để không bị mất
+-- khi máy chủ (ví dụ Render) khởi động lại. Phục vụ qua /api/images/:id
+-- ---------------------------------------------------------------------
+CREATE TABLE product_images (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  mime_type VARCHAR(30) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
 -- Giỏ hàng (mỗi khách hàng một giỏ)
 -- ---------------------------------------------------------------------
 CREATE TABLE carts (
@@ -99,19 +110,22 @@ CREATE TABLE cart_items (
   cart_id INT UNSIGNED NOT NULL,
   product_id INT UNSIGNED NOT NULL,
   quantity SMALLINT UNSIGNED NOT NULL DEFAULT 1,
-  UNIQUE KEY uq_cart_product (cart_id, product_id),
+  -- Tùy chọn món (size nước, thêm phô mai...): cùng một món nhưng khác tùy chọn là hai dòng riêng
+  options_key VARCHAR(100) NOT NULL DEFAULT '',
+  options_json VARCHAR(1000) NULL,
+  UNIQUE KEY uq_cart_line (cart_id, product_id, options_key),
   FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE,
   FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
--- Mã giảm giá (mức tối thiểu: theo % hoặc theo số tiền cố định)
+-- Mã giảm giá: theo %, theo số tiền cố định hoặc miễn phí giao hàng
 -- ---------------------------------------------------------------------
 CREATE TABLE promotions (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   code VARCHAR(30) NOT NULL UNIQUE,
   description VARCHAR(255) NULL,
-  discount_type ENUM('percent','fixed') NOT NULL,
+  discount_type ENUM('percent','fixed','freeship') NOT NULL,
   discount_value INT UNSIGNED NOT NULL,
   min_order INT UNSIGNED NOT NULL DEFAULT 0,
   max_discount INT UNSIGNED NULL,
@@ -161,6 +175,7 @@ CREATE TABLE order_items (
   product_id INT UNSIGNED NULL,
   product_name VARCHAR(150) NOT NULL,
   product_image VARCHAR(255) NULL,
+  options_text VARCHAR(500) NULL,
   unit_price INT UNSIGNED NOT NULL,
   quantity SMALLINT UNSIGNED NOT NULL,
   line_total INT UNSIGNED NOT NULL,

@@ -8,6 +8,10 @@ const form = document.getElementById('promotionForm');
 const errorEl = document.getElementById('promotionError');
 
 function discountLabel(promotion) {
+    if (promotion.discount_type === 'freeship') {
+        const cap = promotion.max_discount != null ? ` (tối đa ${formatPrice(promotion.max_discount)})` : '';
+        return `Miễn phí giao hàng${cap}`;
+    }
     if (promotion.discount_type === 'percent') {
         const cap = promotion.max_discount != null ? ` (tối đa ${formatPrice(promotion.max_discount)})` : '';
         return `${promotion.discount_value}%${cap}`;
@@ -106,10 +110,20 @@ function openModal() {
     const format = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     document.getElementById('promoStart').value = format(now);
     document.getElementById('promoEnd').value = format(later);
+    syncValueField();
 
     modal.hidden = false;
     document.getElementById('promoCode').focus();
 }
+
+// Mã miễn phí giao hàng không cần nhập giá trị giảm
+function syncValueField() {
+    const isFreeship = document.getElementById('promoType').value === 'freeship';
+    const valueInput = document.getElementById('promoValue');
+    valueInput.disabled = isFreeship;
+    if (isFreeship) valueInput.value = '';
+}
+document.getElementById('promoType').addEventListener('change', syncValueField);
 
 function closeModal() {
     modal.hidden = true;
@@ -139,7 +153,8 @@ form.addEventListener('submit', async (event) => {
         errorEl.textContent = 'Mã chỉ gồm chữ in hoa và số, dài 3-30 ký tự.';
         return;
     }
-    if (!Number.isInteger(payload.discountValue) || payload.discountValue <= 0) {
+    if (payload.discountType !== 'freeship'
+        && (!Number.isInteger(payload.discountValue) || payload.discountValue <= 0)) {
         errorEl.textContent = 'Giá trị giảm phải là số nguyên dương.';
         return;
     }

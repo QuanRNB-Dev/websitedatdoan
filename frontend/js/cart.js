@@ -6,6 +6,38 @@
    ========================================================= */
 
 const GUEST_CART_KEY = 'mcd_guest_cart';
+const MAX_ITEM_QUANTITY = 10;
+const MAX_QUANTITY_MESSAGE = `Số lượng tối đa cho mỗi món là ${MAX_ITEM_QUANTITY}`;
+
+/* ---------- Tùy chọn món (size nước, thêm phô mai...) ----------
+   Cách tính giống hệt máy chủ (backend/config/productOptions.js);
+   khi đặt hàng máy chủ vẫn tính lại giá. */
+const CartOptions = {
+    // groups: product.options từ API; selections: { groupId: 'id' | ['id', ...] }
+    describe(groups, selections) {
+        const result = { selections: {}, key: '', text: '', extraPrice: 0 };
+        const keyParts = [];
+        const textParts = [];
+        (groups || []).forEach((group) => {
+            const value = selections ? selections[group.id] : undefined;
+            const wanted = Array.isArray(value) ? value : (value == null || value === '' ? [] : [value]);
+            let picked = group.choices.filter((c) => wanted.includes(c.id));
+            if (group.type === 'single') {
+                if (!picked.length) picked = [group.choices.find((c) => c.default) || group.choices[0]];
+                picked = picked.slice(0, 1);
+            }
+            if (!picked.length) return;
+            result.selections[group.id] = picked.map((c) => c.id);
+            keyParts.push(`${group.id}=${picked.map((c) => c.id).join('+')}`);
+            result.extraPrice += picked.reduce((sum, c) => sum + c.price, 0);
+            const labels = picked.map((c) => (c.price > 0 ? `${c.label} (+${formatPrice(c.price)})` : c.label));
+            textParts.push(group.type === 'single' ? `${group.label}: ${labels[0]}` : labels.join(', '));
+        });
+        result.key = keyParts.join(';');
+        result.text = textParts.join(' · ');
+        return result;
+    }
+};
 
 const GuestCart = {
     read() {
@@ -22,21 +54,35 @@ const GuestCart = {
         localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items.slice(0, 50)));
     },
 
-    add(product, quantity = 1) {
+    // Một dòng = một món + một bộ tùy chọn (optionsKey); giỏ cũ chưa có optionsKey coi như ''
+    find(items, productId, optionsKey = '') {
+        return items.find((i) => i.productId === productId && (i.optionsKey || '') === optionsKey);
+    },
+
+    add(product, quantity = 1, chosen = null) {
         const items = this.read();
-        const existing = items.find((i) => i.productId === product.id);
+        const optionsKey = chosen ? chosen.key : '';
+        const existing = this.find(items, product.id, optionsKey);
+        if ((existing ? existing.quantity : 0) + quantity > MAX_ITEM_QUANTITY) {
+            throw new Error(`${MAX_QUANTITY_MESSAGE}. Giỏ hàng của bạn đã có món này.`);
+        }
         if (existing) {
-            existing.quantity = Math.min(existing.quantity + quantity, 99);
+            existing.quantity += quantity;
         } else {
+            const basePrice = product.final_price != null ? product.final_price : product.price;
+            const extra = chosen ? chosen.extraPrice : 0;
             items.push({
                 productId: product.id,
+                optionsKey,
+                options: chosen ? chosen.selections : {},
+                optionsText: chosen ? chosen.text : '',
                 name: product.name,
                 slug: product.slug,
                 imageUrl: product.image_url || product.imageUrl,
-                unitPrice: product.final_price != null ? product.final_price : product.price,
+                unitPrice: basePrice + extra,
                 price: product.price,
                 salePrice: product.sale_price != null ? product.sale_price : null,
-                quantity: Math.min(quantity, 99),
+                quantity,
                 isAvailable: true
             });
         }
@@ -44,22 +90,20 @@ const GuestCart = {
         return items;
     },
 
-    setQuantity(productId, quantity) {
+    setQuantity(productId, quantity, optionsKey = '') {
         let items = this.read();
         if (quantity <= 0) {
-            items = items.filter((i) => i.productId !== productId);
+            items = items.filter((i) => !(i.productId === productId && (i.optionsKey || '') === optionsKey));
         } else {
-            const item = items.find((i) => i.productId === productId);
-            if (item) item.quantity = Math.min(quantity, 99);
+            const item = this.find(items, productId, optionsKey);
+            if (item) item.quantity = Math.min(quantity, MAX_ITEM_QUANTITY);
         }
         this.write(items);
         return items;
     },
 
-    remove(productId) {
-        const items = this.read().filter((i) => i.productId !== productId);
-        this.write(items);
-        return items;
+    remove(productId, optionsKey = '') {
+        return this.setQuantity(productId, 0, optionsKey);
     },
 
     clear() {
@@ -73,9 +117,15 @@ const GuestCart = {
     // Tính tổng phía trình duyệt; khi đặt hàng máy chủ sẽ tính lại
     summary(deliveryFee = 0) {
         const items = this.read();
-        const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+        items.forEach((i) => {
+            i.optionsKey = i.optionsKey || '';
+            i.lineTotal = i.unitPrice * i.quantity;
+        });
+        const subtotal = items.reduce((sum, i) => sum + i.lineTotal, 0);
         return {
             items,
+            maxQuantity: MAX_ITEM_QUANTITY,
+            hasUnavailable: false,
             itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
             subtotal,
             deliveryFee: subtotal > 0 ? deliveryFee : 0,
@@ -112,35 +162,40 @@ const Cart = {
         return result.data;
     },
 
-    async add(product, quantity = 1) {
+    // chosen: kết quả CartOptions.describe(...) nếu khách chọn tùy chọn món, ngược lại null
+    async add(product, quantity = 1, chosen = null) {
         if (!Auth.isLoggedIn()) {
-            GuestCart.add(product, quantity);
+            GuestCart.add(product, quantity, chosen);
             await updateCartBadge();
             return { guest: true };
         }
-        const result = await Api.post('/cart/items', { productId: product.id, quantity });
+        const body = { productId: product.id, quantity };
+        if (chosen) body.options = chosen.selections;
+        const result = await Api.post('/cart/items', body);
         await updateCartBadge();
         return result.data;
     },
 
-    async setQuantity(productId, quantity) {
+    async setQuantity(productId, quantity, optionsKey = '') {
         if (!Auth.isLoggedIn()) {
-            GuestCart.setQuantity(productId, quantity);
+            GuestCart.setQuantity(productId, quantity, optionsKey);
             await updateCartBadge();
             return null;
         }
-        const result = await Api.put(`/cart/items/${productId}`, { quantity });
+        const query = optionsKey ? `?options=${encodeURIComponent(optionsKey)}` : '';
+        const result = await Api.put(`/cart/items/${productId}${query}`, { quantity });
         await updateCartBadge();
         return result.data;
     },
 
-    async remove(productId) {
+    async remove(productId, optionsKey = '') {
         if (!Auth.isLoggedIn()) {
-            GuestCart.remove(productId);
+            GuestCart.remove(productId, optionsKey);
             await updateCartBadge();
             return null;
         }
-        const result = await Api.delete(`/cart/items/${productId}`);
+        const query = optionsKey ? `?options=${encodeURIComponent(optionsKey)}` : '';
+        const result = await Api.delete(`/cart/items/${productId}${query}`);
         await updateCartBadge();
         return result.data;
     },
@@ -162,7 +217,7 @@ const Cart = {
         if (!items.length || !Auth.isLoggedIn()) return;
         try {
             await Api.post('/cart/merge', {
-                items: items.map((i) => ({ productId: i.productId, quantity: i.quantity }))
+                items: items.map((i) => ({ productId: i.productId, quantity: i.quantity, options: i.options || {} }))
             });
             GuestCart.clear();
         } catch {
@@ -182,4 +237,7 @@ async function updateCartBadge() {
 
 window.Cart = Cart;
 window.GuestCart = GuestCart;
+window.CartOptions = CartOptions;
+window.MAX_ITEM_QUANTITY = MAX_ITEM_QUANTITY;
+window.MAX_QUANTITY_MESSAGE = MAX_QUANTITY_MESSAGE;
 window.updateCartBadge = updateCartBadge;

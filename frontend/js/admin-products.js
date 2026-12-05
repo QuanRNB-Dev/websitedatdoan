@@ -18,6 +18,52 @@ const errorEl = document.getElementById('productError');
 let categories = [];
 let currentPage = 1;
 let editingId = null;
+let pendingImage = null; // ảnh vừa chọn, chưa tải lên (chuỗi data:image/...;base64,...)
+
+const PLACEHOLDER = '/assets/images/products/_placeholder.svg';
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const imageFileInput = document.getElementById('productImageFile');
+const imagePreview = document.getElementById('productImagePreview');
+const imageUrlInput = document.getElementById('productImage');
+
+imagePreview.addEventListener('error', () => {
+    if (!imagePreview.src.endsWith(PLACEHOLDER)) imagePreview.src = PLACEHOLDER;
+});
+
+// Chọn ảnh: kiểm tra định dạng, dung lượng và hiện ảnh xem trước
+imageFileInput.addEventListener('change', () => {
+    errorEl.textContent = '';
+    pendingImage = null;
+    const file = imageFileInput.files[0];
+    if (!file) {
+        imagePreview.src = imageUrlInput.value.trim() || PLACEHOLDER;
+        return;
+    }
+    if (!IMAGE_TYPES.includes(file.type)) {
+        errorEl.textContent = 'Định dạng hình ảnh không hỗ trợ (chỉ nhận .jpg, .png, .webp).';
+        imageFileInput.value = '';
+        return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+        errorEl.textContent = 'Hình ảnh vượt quá dung lượng cho phép (tối đa 2 MB).';
+        imageFileInput.value = '';
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+        pendingImage = reader.result;
+        imagePreview.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+});
+
+// Nhập đường dẫn ảnh bằng tay thì bỏ ảnh đã chọn và xem trước theo đường dẫn
+imageUrlInput.addEventListener('change', () => {
+    pendingImage = null;
+    imageFileInput.value = '';
+    imagePreview.src = imageUrlInput.value.trim() || PLACEHOLDER;
+});
 
 async function loadCategories() {
     const result = await Api.get('/admin/categories');
@@ -142,6 +188,10 @@ function openModal(product) {
     document.getElementById('productBadge').value = product ? (product.badge || '') : '';
     document.getElementById('productAvailable').checked = product ? !!product.is_available : true;
 
+    pendingImage = null;
+    imageFileInput.value = '';
+    imagePreview.src = (product && product.image_url) || PLACEHOLDER;
+
     modal.hidden = false;
     document.getElementById('productName').focus();
 }
@@ -168,9 +218,11 @@ form.addEventListener('submit', async (event) => {
         isAvailable: document.getElementById('productAvailable').checked
     };
 
-    if (payload.name.length < 2) { errorEl.textContent = 'Vui lòng nhập tên món ăn.'; return; }
-    if (!Number.isInteger(payload.price) || payload.price < 0) {
-        errorEl.textContent = 'Giá bán phải là số nguyên không âm.'; return;
+    if (!payload.name) { errorEl.textContent = 'Tên món ăn không được bỏ trống.'; return; }
+    if (payload.name.length < 2) { errorEl.textContent = 'Tên món ăn phải từ 2 ký tự trở lên.'; return; }
+    if (!payload.categoryId) { errorEl.textContent = 'Vui lòng chọn danh mục.'; return; }
+    if (!Number.isInteger(payload.price) || payload.price <= 0) {
+        errorEl.textContent = 'Giá bán phải là số nguyên dương lớn hơn 0.'; return;
     }
     if (payload.salePrice !== null && payload.salePrice >= payload.price) {
         errorEl.textContent = 'Giá khuyến mãi phải nhỏ hơn giá gốc.'; return;
@@ -179,10 +231,19 @@ form.addEventListener('submit', async (event) => {
     const button = form.querySelector('button[type="submit"]');
     setLoading(button, true, 'Đang lưu...');
     try {
+        // Có ảnh mới thì tải lên trước, lấy đường dẫn gán cho món
+        if (pendingImage) {
+            const uploaded = await Api.post('/admin/uploads', { data: pendingImage });
+            payload.imageUrl = uploaded.data.url;
+            imageUrlInput.value = uploaded.data.url;
+            pendingImage = null;
+            imageFileInput.value = '';
+        }
+
         if (editingId) await Api.put('/admin/products/' + editingId, payload);
         else await Api.post('/admin/products', payload);
 
-        showToast(editingId ? 'Đã cập nhật món ăn' : 'Đã thêm món ăn', 'success');
+        showToast(editingId ? 'Cập nhật thông tin món ăn thành công' : 'Thêm món ăn mới thành công!', 'success');
         closeModal();
         loadProducts(currentPage);
     } catch (error) {

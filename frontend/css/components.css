@@ -480,6 +480,8 @@
 }
 .summary-row span:last-child { font-weight: 700; color: var(--ink); }
 .summary-row.discount span:last-child { color: var(--ok); }
+/* main.css có lớp .discount (nhãn trên thẻ món) nền cam: không áp cho dòng giảm giá */
+.summary-row.discount { background: none; }
 .summary-total {
   display: flex;
   justify-content: space-between;

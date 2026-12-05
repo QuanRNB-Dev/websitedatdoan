@@ -1,5 +1,5 @@
 const Order = require('../models/orderModel');
-const Cart = require('../models/cartModel');
+const { getLines: getCartLines } = require('./cartController');
 const Store = require('../models/storeModel');
 const Promotion = require('../models/promotionModel');
 const Address = require('../models/addressModel');
@@ -34,6 +34,7 @@ function serializeOrder(order, items, history, payment) {
             productId: i.product_id,
             name: i.product_name,
             imageUrl: i.product_image,
+            optionsText: i.options_text || null,
             unitPrice: i.unit_price,
             quantity: i.quantity,
             lineTotal: i.line_total
@@ -51,7 +52,9 @@ function serializeOrder(order, items, history, payment) {
 
 // POST /api/orders - đặt hàng từ giỏ hàng hiện tại
 exports.create = async (req, res) => {
-    const { addressId, receiverName, receiverPhone, deliveryAddress, note, paymentMethod, promotionCode } = req.body || {};
+    const {
+        addressId, receiverName, receiverPhone, deliveryAddress, note, paymentMethod, promotionCode, expectedTotal
+    } = req.body || {};
 
     const method = PAYMENT_METHODS.includes(paymentMethod) ? paymentMethod : null;
     if (!method) throw new HttpError(400, 'Vui lòng chọn phương thức thanh toán');
@@ -87,36 +90,43 @@ exports.create = async (req, res) => {
         };
     }
 
-    // Lấy giỏ hàng và kiểm tra lại từng món
-    const cartItems = await Cart.getItems(req.user.id);
-    if (cartItems.length === 0) throw new HttpError(400, 'Giỏ hàng đang trống');
+    // Lấy giỏ hàng (đã tính giá gồm tùy chọn món) và kiểm tra lại từng món
+    const cartLines = await getCartLines(req.user.id);
+    if (cartLines.length === 0) throw new HttpError(400, 'Giỏ hàng đang trống');
 
-    const unavailable = cartItems.filter((item) => !item.is_available);
+    const unavailable = cartLines.filter((line) => !line.isAvailable);
     if (unavailable.length) {
         throw new HttpError(400,
-            `Món "${unavailable[0].name}" đã ngừng phục vụ. Vui lòng xóa khỏi giỏ hàng.`);
+            `Món "${unavailable[0].name}" hiện đã hết hàng. Vui lòng xóa khỏi giỏ hàng.`);
     }
 
-    const subtotal = cartItems.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+    const subtotal = cartLines.reduce((sum, line) => sum + line.lineTotal, 0);
     const deliveryFee = store ? store.delivery_fee : 0;
 
     // Kiểm tra lại mã giảm giá ở phía máy chủ
     let promotion = null;
     if (promotionCode) {
         const found = await Promotion.findActiveByCode(promotionCode);
-        const result = Promotion.calculateDiscount(found, subtotal);
+        const result = Promotion.calculateDiscount(found, subtotal, deliveryFee);
         if (result.error) throw new HttpError(400, result.error);
         promotion = { id: found.id, discount: result.discount };
     }
 
+    // Tổng tiền khách đã xem trên hóa đơn; nếu giá hoặc phí giao vừa đổi thì dừng lại (US-0402)
+    const expected = Number(expectedTotal);
+    const expectedTotalValue = expectedTotal != null && Number.isInteger(expected) ? expected : null;
+
     const created = await Order.createOrder({
         userId: req.user.id,
         receiver,
-        items: cartItems.map((item) => ({ productId: item.product_id, quantity: item.quantity })),
+        items: cartLines.map((line) => ({
+            productId: line.productId, quantity: line.quantity, options: line.options
+        })),
         deliveryFee,
         promotion,
         paymentMethod: method,
-        note: typeof note === 'string' ? note.trim().slice(0, 255) : null
+        note: typeof note === 'string' ? note.trim().slice(0, 255) : null,
+        expectedTotal: expectedTotalValue
     });
 
     res.status(201).json({
@@ -135,9 +145,13 @@ exports.create = async (req, res) => {
 
 // GET /api/orders - đơn hàng của khách đang đăng nhập
 exports.listMine = async (req, res) => {
+    // Lọc theo khoảng thời gian đặt hàng (from/to dạng YYYY-MM-DD, tính trọn ngày)
+    const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
     const result = await Order.search({
         userId: req.user.id,
         status: req.query.status || undefined,
+        fromDate: isDate(req.query.from) ? `${req.query.from} 00:00:00` : undefined,
+        toDate: isDate(req.query.to) ? `${req.query.to} 23:59:59` : undefined,
         page: Number(req.query.page) || 1,
         limit: Number(req.query.limit) || 10
     });

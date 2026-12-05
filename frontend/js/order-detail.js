@@ -49,7 +49,8 @@ function render(order) {
               <img src="${escapeHtml(item.imageUrl || '/assets/images/products/_placeholder.svg')}"
                    alt="" width="52" height="52" style="border-radius:11px; object-fit:cover; background:#fff6ea"
                    onerror="this.src='/assets/images/products/_placeholder.svg'" />
-              <span style="font-weight:700">${escapeHtml(item.name)}</span>
+              <span><span style="font-weight:700">${escapeHtml(item.name)}</span>
+                ${item.optionsText ? `<br /><span class="text-muted" style="font-size:12.5px">${escapeHtml(item.optionsText)}</span>` : ''}</span>
             </div>
           </td>
           <td class="num">${formatPrice(item.unitPrice)}</td>
@@ -71,7 +72,7 @@ function render(order) {
           </div>
         </div>`).join('');
 
-    const methods = { cod: 'Thanh toán khi nhận hàng', ewallet: 'Ví điện tử', card: 'Thẻ ngân hàng' };
+    const methods = { cod: 'Tiền mặt khi nhận hàng (COD)', ewallet: 'ZaloPay', card: 'Thẻ ATM/Credit' };
     const paymentStatuses = { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán', failed: 'Thanh toán thất bại' };
 
     detailContainer.innerHTML = `

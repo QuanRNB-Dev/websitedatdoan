@@ -10,7 +10,8 @@ function render(order) {
 
     const items = order.items.map((item) => `
         <div class="flex-between" style="padding:9px 0; border-bottom:1px solid var(--line)">
-            <span>${escapeHtml(item.name)} <span class="text-muted">× ${item.quantity}</span></span>
+            <span>${escapeHtml(item.name)} <span class="text-muted">× ${item.quantity}</span>
+              ${item.optionsText ? `<br /><span class="text-muted" style="font-size:12.5px">${escapeHtml(item.optionsText)}</span>` : ''}</span>
             <span style="font-weight:700">${formatPrice(item.lineTotal)}</span>
         </div>`).join('');
 
@@ -28,7 +29,8 @@ function render(order) {
 
       ${needsPayment ? `
       <div class="card">
-        <h2 class="card-title"><i class="fa-solid fa-credit-card"></i> Thanh toán đơn hàng</h2>
+        <h2 class="card-title"><i class="fa-solid fa-credit-card"></i>
+          Thanh toán qua ${order.paymentMethod === 'ewallet' ? 'ZaloPay' : 'thẻ ATM/Credit'}</h2>
         <p class="sample-note">
           Đây là bước thanh toán <strong>mô phỏng</strong> phục vụ bài tập. Hệ thống chỉ sinh mã giao dịch
           và cập nhật trạng thái, không có giao dịch tiền thật.

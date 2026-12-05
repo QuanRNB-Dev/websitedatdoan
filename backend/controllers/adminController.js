@@ -50,7 +50,7 @@ function validateProduct(body) {
     if (!Number.isInteger(categoryId) || categoryId <= 0) throw new HttpError(400, 'Vui lòng chọn danh mục');
 
     const price = Number(body.price);
-    if (!Number.isInteger(price) || price < 0) throw new HttpError(400, 'Giá bán phải là số nguyên không âm');
+    if (!Number.isInteger(price) || price <= 0) throw new HttpError(400, 'Giá bán phải là số nguyên dương lớn hơn 0');
 
     let salePrice = body.salePrice === '' || body.salePrice == null ? null : Number(body.salePrice);
     if (salePrice !== null) {
@@ -100,13 +100,16 @@ exports.createProduct = async (req, res) => {
     const data = validateProduct(req.body);
 
     if (!await Category.findById(data.categoryId)) throw new HttpError(400, 'Danh mục không tồn tại');
+    if (await Product.nameExists(data.name)) {
+        throw new HttpError(409, 'Tên món ăn đã tồn tại trên hệ thống');
+    }
     if (await Product.slugExists(data.slug)) {
         throw new HttpError(409, 'Đã có món ăn khác dùng đường dẫn này, vui lòng đổi tên');
     }
 
     const id = await Product.create(data);
     const product = await Product.findById(id);
-    res.status(201).json({ success: true, message: 'Đã thêm món ăn', data: product });
+    res.status(201).json({ success: true, message: 'Thêm món ăn mới thành công', data: product });
 };
 
 // PUT /api/admin/products/:id
@@ -117,12 +120,15 @@ exports.updateProduct = async (req, res) => {
 
     const data = validateProduct(req.body);
     if (!await Category.findById(data.categoryId)) throw new HttpError(400, 'Danh mục không tồn tại');
+    if (await Product.nameExists(data.name, id)) {
+        throw new HttpError(409, 'Tên món ăn đã tồn tại trên hệ thống');
+    }
     if (await Product.slugExists(data.slug, id)) {
         throw new HttpError(409, 'Đã có món ăn khác dùng đường dẫn này, vui lòng đổi tên');
     }
 
     await Product.update(id, data);
-    res.json({ success: true, message: 'Đã cập nhật món ăn', data: await Product.findById(id) });
+    res.json({ success: true, message: 'Cập nhật thông tin món ăn thành công', data: await Product.findById(id) });
 };
 
 // PATCH /api/admin/products/:id/availability - ẩn/hiện món
@@ -359,9 +365,10 @@ exports.createPromotion = async (req, res) => {
     }
     if (await Promotion.findActiveByCode(code)) throw new HttpError(409, 'Mã giảm giá đã tồn tại');
 
-    const discountType = req.body.discountType === 'fixed' ? 'fixed' : 'percent';
-    const discountValue = Number(req.body.discountValue);
-    if (!Number.isInteger(discountValue) || discountValue <= 0) {
+    const discountType = ['fixed', 'freeship'].includes(req.body.discountType) ? req.body.discountType : 'percent';
+    // Mã miễn phí giao hàng không cần giá trị giảm: số tiền giảm = phí giao hàng
+    const discountValue = discountType === 'freeship' ? 0 : Number(req.body.discountValue);
+    if (discountType !== 'freeship' && (!Number.isInteger(discountValue) || discountValue <= 0)) {
         throw new HttpError(400, 'Giá trị giảm phải là số nguyên dương');
     }
     if (discountType === 'percent' && discountValue > 100) {

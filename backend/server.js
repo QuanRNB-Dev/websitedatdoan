@@ -7,6 +7,9 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+// Tải ảnh lên gửi dạng base64 nên cần giới hạn lớn hơn (ảnh tối đa 2 MB ~ 2,7 MB base64).
+// Phải đặt trước bộ đọc JSON chung; các đường dẫn khác vẫn giới hạn 1 MB.
+app.use('/api/admin/uploads', express.json({ limit: '4mb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -27,6 +30,7 @@ app.use('/api/payments', require('./routes/paymentRoutes'));
 app.use('/api/account', require('./routes/accountRoutes'));
 app.use('/api/staff', require('./routes/staffRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
+app.get('/api/images/:id', require('./utils/asyncHandler')(require('./controllers/imageController').serve));
 
 app.get('/api/health', (req, res) => res.json({ success: true, message: 'Server đang hoạt động' }));
 

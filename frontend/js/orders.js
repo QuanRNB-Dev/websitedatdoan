@@ -5,13 +5,15 @@
 const orderList = document.getElementById('orderList');
 const pagination = document.getElementById('pagination');
 const filterStatus = document.getElementById('filterStatus');
+const filterFrom = document.getElementById('filterFrom');
+const filterTo = document.getElementById('filterTo');
 
 function statusBadge(status, label) {
     return `<span class="badge badge-${status}">${escapeHtml(label)}</span>`;
 }
 
 function paymentLabel(method, status) {
-    const methods = { cod: 'Khi nhận hàng', ewallet: 'Ví điện tử', card: 'Thẻ ngân hàng' };
+    const methods = { cod: 'Khi nhận hàng', ewallet: 'ZaloPay', card: 'Thẻ ATM/Credit' };
     const statuses = { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán', failed: 'Thanh toán lỗi' };
     const badgeClass = status === 'paid' ? 'badge-paid' : status === 'failed' ? 'badge-failed' : 'badge-unpaid';
     return `${escapeHtml(methods[method] || method)} ·
@@ -58,6 +60,8 @@ async function load(page = 1) {
 
     const params = new URLSearchParams({ page: String(page), limit: '10' });
     if (filterStatus.value) params.set('status', filterStatus.value);
+    if (filterFrom.value) params.set('from', filterFrom.value);
+    if (filterTo.value) params.set('to', filterTo.value);
 
     try {
         const result = await Api.get('/orders?' + params.toString());
@@ -73,6 +77,14 @@ async function load(page = 1) {
 }
 
 filterStatus.addEventListener('change', () => load(1));
+// Lọc theo khoảng ngày đặt hàng
+[filterFrom, filterTo].forEach((input) => input.addEventListener('change', () => {
+    if (filterFrom.value && filterTo.value && filterFrom.value > filterTo.value) {
+        showToast('Ngày bắt đầu phải trước ngày kết thúc', 'error');
+        return;
+    }
+    load(1);
+}));
 
 if (!Auth.isLoggedIn()) {
     Auth.requireLogin(pageUrl('orders.html'));

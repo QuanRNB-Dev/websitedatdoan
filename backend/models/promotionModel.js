@@ -54,33 +54,48 @@ async function remove(id) {
     return result.affectedRows > 0;
 }
 
+const formatVnd = (value) => `${Number(value).toLocaleString('vi-VN')}đ`;
+
 /**
- * Tính số tiền được giảm. Trả về { discount, error }.
- * Quy tắc: giảm theo % có trần max_discount; không giảm quá giá trị đơn hàng.
+ * Tính số tiền được giảm. Trả về { discount, error, shortfall }.
+ * Quy tắc:
+ *  - percent : giảm theo % tiền hàng, có trần max_discount
+ *  - fixed   : giảm một số tiền cố định
+ *  - freeship: giảm đúng bằng phí giao hàng
+ *  - Số tiền giảm không vượt quá (tiền hàng + phí giao), nên tổng tiền không bao giờ âm.
+ *  - shortfall: số tiền còn thiếu khi đơn chưa đạt giá trị tối thiểu.
  */
-function calculateDiscount(promotion, subtotal) {
-    if (!promotion) return { discount: 0, error: 'Mã giảm giá không tồn tại hoặc đã hết hạn' };
+function calculateDiscount(promotion, subtotal, deliveryFee = 0) {
+    if (!promotion) return { discount: 0, error: 'Mã giảm giá không hợp lệ hoặc đã hết hạn' };
     if (promotion.usage_limit != null && promotion.used_count >= promotion.usage_limit) {
         return { discount: 0, error: 'Mã giảm giá đã hết lượt sử dụng' };
     }
     if (subtotal < promotion.min_order) {
+        const shortfall = promotion.min_order - subtotal;
         return {
             discount: 0,
-            error: `Mã này chỉ áp dụng cho đơn từ ${Number(promotion.min_order).toLocaleString('vi-VN')}đ`
+            shortfall,
+            error: `Đơn hàng chưa đạt giá trị tối thiểu để sử dụng mã này (đơn từ ${formatVnd(promotion.min_order)}). `
+                + `Bạn cần mua thêm ${formatVnd(shortfall)}.`
         };
     }
 
-    let discount = promotion.discount_type === 'percent'
-        ? Math.floor((subtotal * promotion.discount_value) / 100)
-        : promotion.discount_value;
+    let discount;
+    if (promotion.discount_type === 'percent') {
+        discount = Math.floor((subtotal * promotion.discount_value) / 100);
+    } else if (promotion.discount_type === 'freeship') {
+        discount = deliveryFee;
+    } else {
+        discount = promotion.discount_value;
+    }
 
     if (promotion.max_discount != null) discount = Math.min(discount, promotion.max_discount);
-    discount = Math.min(discount, subtotal);
+    discount = Math.max(Math.min(discount, subtotal + deliveryFee), 0);
 
     return { discount, error: null };
 }
 
 module.exports = {
-    findActiveByCode, findAll, findAvailable, increaseUsage, decreaseUsage,
+    formatVnd, findActiveByCode, findAll, findAvailable, increaseUsage, decreaseUsage,
     create, setActive, remove, calculateDiscount
 };
