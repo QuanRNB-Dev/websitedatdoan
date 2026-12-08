@@ -1,0 +1,27 @@
+/* ---------- Bảng ---------- */
+.table-wrap { overflow-x: auto; }
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  min-width: 620px;
+}
+.data-table th,
+.data-table td {
+  padding: 13px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.data-table th {
+  font-weight: 800;
+  color: var(--ink-soft);
+  background: #fffaf3;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.data-table tbody tr:hover { background: #fffaf3; }
+.data-table .num { text-align: right; white-space: nowrap; }
+.data-table .actions { display: flex; gap: 7px; flex-wrap: wrap; }

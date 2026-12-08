@@ -1,0 +1,91 @@
+/* =========================
+   11. DIVIDER
+========================= */
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin: 12px 0 9px;
+}
+
+.divider span {
+  flex: 1;
+  height: 1px;
+  background: #e8e5e3;
+}
+
+.divider p {
+  color: #777;
+  font-size: 20.4px;
+  font-weight: 600;
+}
+
+/* =========================
+   12. SOCIAL REGISTER
+========================= */
+
+.social-register {
+  display: flex;
+  gap: 10px;
+}
+
+.social-btn {
+  flex: 1;
+  height: 37px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+
+  border: 1.5px solid #e7e3e1;
+  border-radius: 30px;
+
+  background: white;
+
+  font-size: 20.4px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.social-btn:hover {
+  background: #fffaf5;
+  border-color: #ff914f;
+}
+
+.google-btn i {
+  font-size: 25.7px;
+  color: #4285f4;
+}
+
+.facebook-btn i {
+  font-size: 24.1px;
+  color: #1877f2;
+}
+
+/* =========================
+   13. LOGIN TEXT
+========================= */
+
+.login-text {
+  margin-top: 9px;
+
+  font-size: 20.4px;
+  font-weight: 600;
+
+  color: #888;
+}
+
+.login-text a {
+  color: #ff713b;
+  font-weight: 800;
+}
+
+.login-text a:hover {
+  text-decoration: underline;
+}

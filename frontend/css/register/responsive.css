@@ -1,0 +1,167 @@
+/* =========================
+   15. RESPONSIVE TABLET
+========================= */
+
+@media (max-width: 1000px) {
+  .header {
+    padding: 0 15px;
+  }
+
+  .navbar {
+    gap: 15px;
+  }
+
+  .header-right {
+    gap: 12px;
+  }
+
+  .search-box {
+    width: 150px;
+  }
+
+  .main-content {
+    padding: 25px 15px;
+    gap: 20px;
+  }
+
+  .benefits {
+    gap: 30px;
+  }
+
+  .register-card {
+    padding: 20px 22px;
+  }
+
+  .food-image {
+    height: 250px;
+  }
+}
+
+/* =========================
+   16. RESPONSIVE MOBILE
+========================= */
+
+@media (max-width: 740px) {
+  .page-container {
+    padding: 12px;
+  }
+
+  .header {
+    height: auto;
+    min-height: 60px;
+    padding: 10px 15px;
+  }
+
+  .navbar,
+  .search-box {
+    display: none;
+  }
+
+  .header-right {
+    gap: 15px;
+  }
+
+  .logo-icon {
+    font-size: 34.5px;
+  }
+
+  .logo-text h2 {
+    font-size: 27px;
+  }
+
+  .login-btn {
+    padding: 9px 14px;
+    font-size: 20.4px;
+  }
+
+  .main-content {
+    grid-template-columns: 1fr;
+    padding: 30px 5px;
+    gap: 20px;
+  }
+
+  .left-content {
+    text-align: center;
+  }
+
+  .heading h1 {
+    font-size: 39.1px;
+  }
+
+  .heading h2 {
+    font-size: 46px;
+  }
+
+  .description {
+    font-size: 18.9px;
+  }
+
+  .benefits {
+    justify-content: center;
+    gap: 45px;
+    margin-left: 0;
+  }
+
+  .underline {
+    margin: 15px auto;
+  }
+
+  .food-image {
+    height: 230px;
+  }
+
+  .right-content {
+    width: 100%;
+  }
+
+  .register-card {
+    max-width: 500px;
+    padding: 22px 20px;
+  }
+
+  .form-header h2 {
+    font-size: 29.9px;
+  }
+
+  .bottom-wave {
+    height: 35px;
+  }
+}
+
+/* =========================
+   17. SMALL MOBILE
+========================= */
+
+@media (max-width: 400px) {
+  .logo-text h2 {
+    font-size: 24.3px;
+  }
+
+  .heading h1 {
+    font-size: 33.3px;
+  }
+
+  .heading h2 {
+    font-size: 39.1px;
+  }
+
+  .register-card {
+    padding: 20px 15px;
+  }
+
+  .social-register {
+    gap: 7px;
+  }
+
+  .social-btn {
+    gap: 6px;
+    font-size: 18.7px;
+  }
+}
+
+.logo-icon img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}

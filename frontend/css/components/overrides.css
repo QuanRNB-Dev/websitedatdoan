@@ -1,0 +1,45 @@
+/* ---------- Logo dạng ảnh trong header ---------- */
+.logo-icon img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.header .logo-icon img {
+  width: 34px;
+  height: 34px;
+}
+
+/* Đồng bộ chiều cao các ô nhập trên header */
+.header .search-box { align-items: center; }
+
+/* ---------- Tinh chỉnh thẻ món ăn ---------- */
+/* main.css đặt chiều cao ảnh 62px nên ảnh bị cắt; nâng lên cho dễ nhìn */
+.product-image {
+  height: 150px;
+  background: #fff6ea;
+}
+
+.product-image img {
+  object-fit: cover;
+}
+
+.product-info h4 a {
+  color: inherit;
+}
+.product-info h4 a:hover {
+  color: var(--brand);
+}
+
+.add-cart:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Thu nhỏ chân trang cho hợp với phần còn lại ---------- */
+.site-footer { padding: 36px 40px 22px; }
+.footer-col h4 { font-size: 15px; margin-bottom: 11px; }
+.footer-col p,
+.footer-col a { font-size: 13.5px; margin-bottom: 7px; }
+.footer-note { font-size: 12.5px; margin-top: 20px; padding-top: 16px; }

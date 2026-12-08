@@ -1,0 +1,215 @@
+/* =========================
+   3. HERO BANNER
+========================= */
+
+.hero {
+  min-height: 237px;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  align-items: center;
+
+  padding: 15px 7.7% 10px;
+
+  position: relative;
+
+  background: linear-gradient(110deg, #fff5e3, #fff0d7, #fff8eb);
+}
+
+/* HERO LEFT */
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-label {
+  display: block;
+
+  margin-bottom: 5px;
+
+  font-size: 13.6px;
+  font-weight: 800;
+
+  letter-spacing: 0.5px;
+
+  color: #ff713b;
+}
+
+.hero-content h1 {
+  font-size: clamp(22px, 3.1vw, 31px);
+  font-weight: 900;
+  line-height: 1.08;
+
+  color: #56351f;
+}
+
+.hero-content h1 span {
+  color: #ff8047;
+}
+
+.hero-description {
+  max-width: 330px;
+
+  margin-top: 9px;
+
+  font-size: 15.3px;
+  font-weight: 600;
+
+  line-height: 1.6;
+
+  color: #666;
+}
+
+/* HERO SEARCH */
+
+.hero-search {
+  width: 355px;
+  max-width: 100%;
+  height: 29px;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: 11px;
+
+  padding-left: 10px;
+
+  background: white;
+
+  border-radius: 30px;
+
+  box-shadow: 0 2px 8px rgba(120, 70, 20, 0.08);
+}
+
+.hero-search i {
+  font-size: 17px;
+  color: #777;
+}
+
+.hero-search input {
+  flex: 1;
+  min-width: 0;
+
+  border: none;
+  outline: none;
+
+  font-size: 13.6px;
+}
+
+.hero-search button {
+  height: 100%;
+  padding: 0 16px;
+
+  border: none;
+  border-radius: 30px;
+
+  background: linear-gradient(90deg, #ff914f, #ff793b);
+
+  color: white;
+
+  font-size: 13.6px;
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+/* HERO BENEFITS */
+
+.hero-benefits {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  margin-top: 17px;
+}
+
+.benefit {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.benefit span {
+  width: 24px;
+  height: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #ffe8ba;
+
+  font-size: 20.4px;
+}
+
+.benefit p {
+  font-size: 11.9px;
+  font-weight: 700;
+  line-height: 1.2;
+
+  color: #555;
+}
+
+/* HERO RIGHT */
+
+.hero-image {
+  width: 100%;
+  height: 215px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+}
+
+.hero-image img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  position: relative;
+  z-index: 2;
+
+  filter: drop-shadow(0 10px 10px rgba(120, 70, 20, 0.15));
+}
+
+.hero-text {
+  position: absolute;
+
+  left: 12%;
+  top: 15%;
+
+  z-index: 3;
+
+  color: #ff783e;
+
+  font-size: 27px;
+  font-weight: 900;
+
+  font-style: italic;
+
+  transform: rotate(-18deg);
+}
+
+.hero-decoration {
+  position: absolute;
+  color: #ff8145;
+  font-size: 29.9px;
+}
+
+.decoration-1 {
+  top: 10%;
+  left: 2%;
+}
+
+.decoration-2 {
+  bottom: 30%;
+  right: 0;
+}

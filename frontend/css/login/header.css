@@ -1,0 +1,160 @@
+/* =========================
+   2. HEADER
+========================= */
+
+.header {
+  height: 60px;
+  width: 100%;
+  padding: 0 22px 0 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: rgba(255, 255, 255, 0.9);
+
+  border-radius: 20px;
+
+  box-shadow: 0 5px 20px rgba(190, 120, 50, 0.08);
+
+  position: relative;
+  z-index: 10;
+}
+
+/* LOGO */
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  font-size: 46px;
+}
+
+.logo-text h2 {
+  font-size: 26.4px;
+  font-weight: 900;
+  line-height: 22px;
+}
+
+.logo-text span {
+  font-size: 18.7px;
+  font-weight: 700;
+}
+
+/* NAVBAR */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 32px;
+}
+
+.navbar a {
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 18.9px;
+  font-weight: 700;
+
+  color: #292323;
+
+  transition: 0.3s;
+}
+
+.navbar a:hover,
+.navbar a.active {
+  color: #ff713b;
+}
+
+.navbar a.active {
+  border-bottom: 3px solid #ff713b;
+}
+
+/* HEADER RIGHT */
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.search-box {
+  width: 205px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 0 14px;
+
+  border: 1px solid #eee7e0;
+  border-radius: 30px;
+
+  background: #faf7f4;
+}
+
+.search-box i {
+  color: #888;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 18.7px;
+}
+
+.cart {
+  position: relative;
+  font-size: 26.4px;
+  color: #555;
+}
+
+.cart span {
+  position: absolute;
+  top: -7px;
+  right: -10px;
+
+  width: 18px;
+  height: 18px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  border-radius: 50%;
+
+  background: #ff7a36;
+  color: white;
+
+  font-size: 17px;
+}
+
+.register-btn {
+  padding: 10px 23px;
+
+  border-radius: 30px;
+
+  background: linear-gradient(90deg, #ff914f, #ff793b);
+
+  color: white;
+
+  font-size: 17.6px;
+  font-weight: 800;
+
+  transition: 0.3s;
+}
+
+.register-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px #ffb184;
+}

@@ -1,0 +1,19 @@
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 992px) {
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-sidebar { border-right: none; border-bottom: 1px solid var(--line); }
+  .admin-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .admin-nav .nav-group { display: none; }
+  .admin-main { padding: 20px 18px 50px; }
+}
+
+@media (max-width: 680px) {
+  .page-wrap { padding: 22px 18px 50px; }
+  .footer-inner { grid-template-columns: 1fr; gap: 24px; }
+  .field-row { grid-template-columns: 1fr; }
+  .site-footer { padding: 32px 20px 20px; }
+  .modal { padding: 20px; }
+  .toast-container { right: 12px; left: 12px; bottom: 12px; }
+  .toast { min-width: 0; max-width: none; }
+}

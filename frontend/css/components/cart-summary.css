@@ -1,0 +1,59 @@
+/* ---------- Bộ chọn số lượng ---------- */
+.qty-control {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.qty-control button {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: #fff;
+  color: var(--brand);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.qty-control button:hover:not(:disabled) { background: var(--brand-soft); }
+.qty-control button:disabled { color: #ccc; cursor: not-allowed; }
+.qty-control input {
+  width: 46px;
+  border: none;
+  text-align: center;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ink);
+  outline: none;
+  -moz-appearance: textfield;
+}
+.qty-control input::-webkit-outer-spin-button,
+.qty-control input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ---------- Bảng tổng tiền ---------- */
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.summary-row span:last-child { font-weight: 700; color: var(--ink); }
+.summary-row.discount span:last-child { color: var(--ok); }
+/* main.css có lớp .discount (nhãn trên thẻ món) nền cam: không áp cho dòng giảm giá */
+.summary-row.discount { background: none; }
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 15px;
+  margin-top: 8px;
+  border-top: 2px dashed var(--line);
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.summary-total span:last-child { color: var(--brand); font-size: 24px; }

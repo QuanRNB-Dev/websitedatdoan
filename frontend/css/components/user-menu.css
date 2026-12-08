@@ -1,0 +1,75 @@
+/* ---------- Khu vực tài khoản trên header ---------- */
+.auth-area { display: flex; align-items: center; gap: 10px; }
+
+.user-menu { position: relative; }
+
+.user-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--brand-soft);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--ink);
+  cursor: pointer;
+  max-width: 190px;
+}
+.user-menu-trigger:hover { background: #ffe4cc; }
+.user-menu-trigger .user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.user-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(120, 80, 40, 0.2);
+  min-width: 220px;
+  padding: 8px;
+  z-index: 500;
+}
+.user-dropdown[hidden] { display: none; }
+
+.user-dropdown a,
+.user-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+.user-dropdown a:hover,
+.user-dropdown button:hover { background: var(--brand-soft); color: var(--brand-dark); }
+.user-dropdown .divider { height: 1px; background: var(--line); margin: 6px 4px; }
+.user-dropdown .logout { color: var(--danger); }
+.user-dropdown .logout:hover { background: #ffecec; color: var(--danger); }

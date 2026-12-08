@@ -1,0 +1,21 @@
+/* ---------- Thanh tiến trình đơn hàng ---------- */
+.status-steps {
+  display: flex;
+  gap: 6px;
+  margin: 20px 0 10px;
+  flex-wrap: wrap;
+}
+.status-step {
+  flex: 1;
+  min-width: 110px;
+  text-align: center;
+  padding: 11px 8px;
+  border-radius: 12px;
+  background: #f6ece0;
+  color: #a98f78;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.status-step.done { background: var(--brand-soft); color: var(--brand-dark); }
+.status-step.current { background: var(--brand); color: #fff; }
+.status-step.cancelled { background: #ffe0e0; color: #b53232; }

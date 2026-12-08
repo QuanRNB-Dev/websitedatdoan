@@ -1,0 +1,135 @@
+/************************
+ HEADER 
+ ***********************/
+.header {
+  width: 100%;
+  height: 56px;
+  padding: 0 16px 0 30px;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 5px 20px rgba(190, 120, 50, 0.08);
+  position: relative;
+  z-index: 10;
+}
+
+/**********************
+ LOGO 
+ *********************/
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  font-size: 43.7px;
+}
+
+.logo-text h2 {
+  font-size: 26.4px;
+  font-weight: 900;
+  line-height: 22px;
+}
+
+.logo-text span {
+  font-size: 18.7px;
+  font-weight: 700;
+}
+
+/* NAVBAR */
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  height: 100%;
+}
+
+.navbar a {
+  font-size: 18.9px;
+  font-weight: 700;
+  color: #292323;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.3s;
+}
+
+.navbar a:hover,
+.navbar a.active {
+  color: #ff713b;
+}
+
+.navbar a.active {
+  border-bottom: 3px solid #ff713b;
+}
+
+/* HEADER RIGHT */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.search-box {
+  width: 215px;
+  height: 38px;
+  border: 1px solid #eee7e0;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 10px;
+  background: #faf7f4;
+}
+
+.search-box i {
+  color: #888;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 18.7px;
+}
+
+.cart {
+  position: relative;
+  font-size: 26.4px;
+  color: #555;
+}
+
+.cart span {
+  position: absolute;
+  top: -7px;
+  right: -10px;
+  background: #ff7a36;
+  color: white;
+  font-size: 17px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-btn {
+  background: linear-gradient(90deg, #ff914f, #ff793b);
+  color: white;
+  padding: 10px 23px;
+  border-radius: 30px;
+  font-size: 17.6px;
+  font-weight: 800;
+  transition: 0.3s;
+}
+
+.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px #ffb184;
+}

@@ -1,0 +1,147 @@
+/* =========================
+   3. MAIN CONTENT
+========================= */
+
+.main-content {
+  min-height: calc(100vh - 92px);
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  align-items: center;
+  gap: 35px;
+
+  padding: 25px 48px;
+
+  position: relative;
+  z-index: 2;
+}
+
+/* =========================
+   4. LEFT CONTENT
+========================= */
+
+.left-content {
+  position: relative;
+  padding-top: 5px;
+}
+
+.heading h1 {
+  font-size: clamp(36px, 4vw, 48px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #58351e;
+}
+
+.heading h2 {
+  font-size: clamp(38px, 4.2vw, 52px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #ff8047;
+}
+
+.description {
+  margin-top: 18px;
+
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.6;
+
+  color: #696969;
+}
+
+.underline {
+  width: 95px;
+  height: 12px;
+
+  margin-top: 14px;
+
+  border-top: 5px solid #ffc34d;
+  border-radius: 50%;
+
+  transform: rotate(-8deg);
+}
+
+/* FOOD IMAGE */
+
+.food-image {
+  width: 100%;
+  height: 350px;
+
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  margin-top: 5px;
+}
+
+.food-image img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  position: relative;
+  z-index: 2;
+
+  filter: drop-shadow(0 15px 15px rgba(120, 70, 20, 0.15));
+}
+
+/* DECORATION */
+
+.food-heart {
+  position: absolute;
+  right: 27%;
+  top: 8%;
+
+  font-size: 39.1px;
+  color: #ff7942;
+
+  z-index: 3;
+}
+
+.food-emoji,
+.drink-emoji {
+  position: absolute;
+  z-index: 3;
+  font-size: 46px;
+}
+
+.food-emoji {
+  left: 15%;
+  bottom: 12%;
+}
+
+.drink-emoji {
+  right: 10%;
+  top: 20%;
+}
+
+.food-decoration {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffe6b0;
+  z-index: 1;
+}
+
+.decoration-one {
+  width: 140px;
+  height: 140px;
+
+  left: 5%;
+  bottom: 5%;
+
+  opacity: 0.7;
+}
+
+.decoration-two {
+  width: 100px;
+  height: 100px;
+
+  right: 5%;
+  top: 15%;
+
+  opacity: 0.5;
+}

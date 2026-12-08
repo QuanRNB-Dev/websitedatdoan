@@ -1,0 +1,9 @@
+/* ---------- Thanh thông báo cửa hàng đóng cửa ---------- */
+.store-closed-banner {
+  background: #ffe0e0;
+  color: #b53232;
+  text-align: center;
+  padding: 11px 20px;
+  font-weight: 700;
+  font-size: 14.5px;
+}

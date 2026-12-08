@@ -1,0 +1,13 @@
+/* ---------- Sao đánh giá ---------- */
+.stars { color: #f5a623; letter-spacing: 1px; }
+.star-input { display: flex; gap: 5px; }
+.star-input button {
+  background: none;
+  border: none;
+  font-size: 27px;
+  color: #ddd0bd;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+.star-input button.on { color: #f5a623; }

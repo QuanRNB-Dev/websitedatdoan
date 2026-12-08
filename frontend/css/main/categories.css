@@ -1,0 +1,84 @@
+/* =========================
+   4. CATEGORIES
+========================= */
+
+.categories-section {
+  padding: 12px 7.7% 5px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 9px;
+}
+
+.section-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 18.7px;
+  font-weight: 900;
+
+  color: #49301e;
+}
+
+.section-heading h3 i {
+  color: #ff713b;
+}
+
+.section-heading > a {
+  font-size: 11.9px;
+  font-weight: 700;
+  color: #ff713b;
+}
+
+.section-heading > a:hover {
+  text-decoration: underline;
+}
+
+/* CATEGORY LIST */
+
+.category-list {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+}
+
+.category-card {
+  height: 67px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  background: rgba(255, 255, 255, 0.7);
+
+  border: 1px solid #f6eadb;
+  border-radius: 11px;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.category-card span {
+  font-size: 27.6px;
+}
+
+.category-card p {
+  font-size: 13.6px;
+  font-weight: 800;
+}
+
+.category-card:hover,
+.category-card.active {
+  border-color: #ffae76;
+  background: #fff0dc;
+
+  transform: translateY(-3px);
+}

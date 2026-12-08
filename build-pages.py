@@ -118,6 +118,29 @@ TAIL = """    </div>
 
 BASE_SCRIPTS = ["api.js", "cart.js", "layout.js"]
 
+# File JS được tách nhỏ: các phần nằm trong js/<tên file>/ và phải nạp TRƯỚC file chính.
+SCRIPT_PARTS = {
+    "account.js": ["profile.js", "password.js", "address-list.js", "address-dialog.js"],
+    "admin-products.js": ["image-upload.js", "product-table.js", "product-form.js"],
+    "cart-page.js": ["voucher.js", "render-cart.js", "cart-events.js"],
+    "cart.js": ["cart-options.js", "guest-cart.js"],
+    "checkout.js": ["order-summary.js", "render-checkout.js", "place-order.js"],
+    "layout.js": ["auth-area.js", "store-info.js", "header-search.js", "require-role.js", "confirm-dialog.js", "pagination.js"],
+    "order-detail.js": ["render-order.js", "order-actions.js", "review-dialog.js"],
+    "product.js": ["product-options.js", "render-product.js", "product-actions.js"],
+    "staff-orders.js": ["order-summary.js", "order-table.js", "order-modal.js"],
+}
+
+
+def with_parts(scripts):
+    """Chèn các phần đã tách vào trước file chính tương ứng."""
+    result = []
+    for script in scripts:
+        folder = script[: -len(".js")]
+        result += [f"{folder}/{part}" for part in SCRIPT_PARTS.get(script, [])]
+        result.append(script)
+    return result
+
 
 def relative_links(html, name):
     """Đổi link "/pages/x.html" thành đường dẫn tương đối theo vị trí trang,
@@ -129,7 +152,7 @@ def relative_links(html, name):
 def build(name, title, body, scripts, active=""):
     """Tạo một trang có header + footer chung."""
     up = "../" * (name.count("/") + 1)
-    all_scripts = BASE_SCRIPTS + scripts
+    all_scripts = with_parts(BASE_SCRIPTS + scripts)
     script_tags = "\n".join(
         f'    <script src="{up}js/{s}"></script>' for s in all_scripts
     )
@@ -157,7 +180,7 @@ def build(name, title, body, scripts, active=""):
 def build_admin(name, title, body, scripts, active):
     """Tạo trang quản trị với thanh điều hướng bên trái."""
     up = "../" * (name.count("/") + 1)
-    all_scripts = BASE_SCRIPTS + scripts
+    all_scripts = with_parts(BASE_SCRIPTS + scripts)
     script_tags = "\n".join(
         f'    <script src="{up}js/{s}"></script>' for s in all_scripts
     )

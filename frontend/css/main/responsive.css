@@ -1,0 +1,250 @@
+/* =========================
+   7. RESPONSIVE TABLET
+========================= */
+
+@media (max-width: 900px) {
+  .header {
+    padding: 0 3%;
+  }
+
+  .navbar {
+    gap: 10px;
+  }
+
+  .header-right {
+    gap: 8px;
+  }
+
+  .hero {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .categories-section,
+  .products-section {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .product-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .product-image {
+    height: 110px;
+  }
+
+  .product-info h4 {
+    font-size: 18.7px;
+  }
+
+  .product-info p {
+    font-size: 15.3px;
+  }
+
+  .price {
+    font-size: 17px;
+  }
+
+  .add-cart {
+    width: 23px;
+    height: 23px;
+  }
+
+  .delivery-banner {
+    margin-left: 5%;
+    margin-right: 5%;
+  }
+}
+
+/* =========================
+   8. RESPONSIVE MOBILE
+========================= */
+
+@media (max-width: 650px) {
+  .header {
+    height: 55px;
+    padding: 0 15px;
+  }
+
+  .logo-icon {
+    font-size: 34.5px;
+  }
+
+  .logo-text h2 {
+    font-size: 27px;
+  }
+
+  .navbar,
+  .search-box,
+  .login-btn {
+    display: none;
+  }
+
+  .header-right {
+    gap: 12px;
+  }
+
+  .register-btn {
+    font-size: 18.7px;
+    padding: 8px 13px;
+  }
+
+  /* HERO */
+
+  .hero {
+    grid-template-columns: 1fr;
+
+    padding: 25px 20px 10px;
+  }
+
+  .hero-content {
+    text-align: center;
+  }
+
+  .hero-content h1 {
+    font-size: 33.3px;
+  }
+
+  .hero-description {
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 20.4px;
+  }
+
+  .hero-search {
+    margin-left: auto;
+    margin-right: auto;
+    height: 38px;
+  }
+
+  .hero-search input,
+  .hero-search button {
+    font-size: 17px;
+  }
+
+  .hero-benefits {
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .benefit {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .benefit p {
+    font-size: 13.6px;
+  }
+
+  .hero-image {
+    height: 220px;
+  }
+
+  /* CATEGORIES */
+
+  .categories-section,
+  .products-section {
+    padding: 15px;
+  }
+
+  .category-list {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .category-card {
+    height: 75px;
+  }
+
+  .category-card span {
+    font-size: 31px;
+  }
+
+  .category-card p {
+    font-size: 15.3px;
+  }
+
+  /* PRODUCTS */
+
+  .product-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .product-image {
+    height: 115px;
+  }
+
+  .product-info {
+    padding: 8px;
+  }
+
+  .product-info h4 {
+    font-size: 20.4px;
+  }
+
+  .product-info p {
+    font-size: 15.3px;
+  }
+
+  .price {
+    font-size: 17px;
+  }
+
+  /* DELIVERY */
+
+  .delivery-banner {
+    margin: 5px 15px 15px;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .delivery-icon {
+    font-size: 32.2px;
+  }
+
+  .delivery-content h3 {
+    font-size: 17px;
+  }
+
+  .delivery-content p {
+    font-size: 11.9px;
+  }
+
+  .delivery-decoration {
+    display: none;
+  }
+
+  .order-btn {
+    padding: 8px 10px;
+    font-size: 13.6px;
+    white-space: nowrap;
+  }
+}
+
+/* =========================
+   9. SMALL MOBILE
+========================= */
+
+@media (max-width: 380px) {
+  .hero-content h1 {
+    font-size: 28.7px;
+  }
+
+  .category-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .product-list {
+    grid-template-columns: 1fr;
+  }
+
+  .product-image {
+    height: 160px;
+  }
+
+  .delivery-content p {
+    display: none;
+  }
+}

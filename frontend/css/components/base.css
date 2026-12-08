@@ -1,0 +1,68 @@
+/* =========================================================
+   Thành phần dùng chung cho mọi trang
+   (bổ sung cho main.css - không sửa các lớp đã có)
+   ========================================================= */
+
+:root {
+  --brand: #e8732c;
+  --brand-dark: #c9551a;
+  --brand-soft: #fff1e3;
+  --cream: #fffaf1;
+  --ink: #56351f;
+  --ink-soft: #8a6a52;
+  --line: #f0e2d2;
+  --ok: #2e9e5b;
+  --warn: #d98a00;
+  --danger: #d64545;
+  --radius: 18px;
+  --shadow: 0 10px 30px rgba(170, 120, 70, 0.12);
+}
+
+/* ---------- Khung trang chung ---------- */
+.page-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 40px 60px;
+}
+
+.page-title {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.page-subtitle {
+  color: var(--ink-soft);
+  margin-bottom: 26px;
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.breadcrumb a:hover { color: var(--brand); }
+
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+
+.card + .card { margin-top: 20px; }
+
+.card-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

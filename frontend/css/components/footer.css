@@ -1,0 +1,33 @@
+/* ---------- Chân trang ---------- */
+.site-footer {
+  background: #fff;
+  border-top: 1px solid var(--line);
+  margin-top: 60px;
+  padding: 44px 40px 26px;
+}
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 36px;
+}
+.footer-col h4 { font-size: 17px; font-weight: 900; color: var(--ink); margin-bottom: 14px; }
+.footer-col p,
+.footer-col a {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  margin-bottom: 9px;
+  line-height: 1.5;
+}
+.footer-col a:hover { color: var(--brand); }
+.footer-note {
+  max-width: 1200px;
+  margin: 26px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: #a98f78;
+  font-size: 13.5px;
+}

@@ -1,0 +1,36 @@
+/* =========================
+   1. RESET CSS
+========================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Nunito", sans-serif;
+  color: #56351f;
+  background: #fff7ec;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+.page-container {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  padding: 14px 25px;
+
+  background:
+    radial-gradient(circle at 20% 30%, #fffdf8 0%, transparent 45%),
+    linear-gradient(120deg, #fff7eb, #fffaf4);
+}
