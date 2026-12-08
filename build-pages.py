@@ -103,9 +103,6 @@ FOOTER = """      <!-- ================= FOOTER ================= -->
             <a href="/pages/contact.html">Điều khoản sử dụng</a>
           </div>
         </div>
-        <p class="footer-note">
-          Bài tập môn Thực tập Cơ sở ngành. Dữ liệu món ăn và giá là số liệu minh họa.
-        </p>
       </footer>
 """
 
