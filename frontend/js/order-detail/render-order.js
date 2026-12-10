@@ -67,7 +67,7 @@ function render(order) {
           </div>
         </div>`).join('');
 
-    const methods = { cod: 'Tiền mặt khi nhận hàng (COD)', ewallet: 'ZaloPay', card: 'Thẻ ATM/Credit' };
+    const methods = { cod: 'Tiền mặt khi nhận hàng (COD)', ewallet: 'ZaloPay', card: 'VNPay' };
     const paymentStatuses = { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán', failed: 'Thanh toán thất bại' };
 
     detailContainer.innerHTML = `

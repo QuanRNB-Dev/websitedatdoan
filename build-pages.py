@@ -523,8 +523,7 @@ CONTACT_BODY = """      <section class="page-wrap" style="max-width: 900px">
 
           <h3 style="font-size: 16px; margin-bottom: 6px">Website hỗ trợ cách thanh toán nào?</h3>
           <p class="text-muted" style="margin-bottom: 16px">
-            Hiện có thanh toán khi nhận hàng (COD), ví điện tử và thẻ ngân hàng.
-            Hai cách sau đang ở chế độ mô phỏng phục vụ bài tập, chưa kết nối cổng thanh toán thật.
+            Hiện có thanh toán khi nhận hàng (COD) và thanh toán trực tuyến qua cổng VNPay.
           </p>
 
           <h3 style="font-size: 16px; margin-bottom: 6px">Dùng mã giảm giá như thế nào?</h3>

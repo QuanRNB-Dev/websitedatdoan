@@ -25,7 +25,7 @@ async function loadOrders(page = 1) {
             return;
         }
 
-        const paymentLabels = { cod: 'COD', ewallet: 'ZaloPay', card: 'Thẻ ATM/Credit' };
+        const paymentLabels = { cod: 'COD', ewallet: 'ZaloPay', card: 'VNPay' };
         const paymentStatus = { unpaid: 'Chưa TT', paid: 'Đã TT', failed: 'TT lỗi' };
 
         tableBody.innerHTML = result.data.map((order) => {

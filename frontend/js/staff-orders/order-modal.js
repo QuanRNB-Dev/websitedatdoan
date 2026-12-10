@@ -28,7 +28,7 @@ async function openOrderModal(id) {
                 ${entry.note ? '<br />' + escapeHtml(entry.note) : ''}
             </p>`).join('');
 
-        const methods = { cod: 'Khi nhận hàng (COD)', ewallet: 'ZaloPay', card: 'Thẻ ATM/Credit' };
+        const methods = { cod: 'Khi nhận hàng (COD)', ewallet: 'ZaloPay', card: 'VNPay' };
         const paymentStatuses = { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán', failed: 'Thanh toán thất bại' };
 
         modalContent.innerHTML = `

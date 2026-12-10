@@ -206,3 +206,18 @@ test('Tạo đường dẫn không dấu từ tên tiếng Việt', () => {
     assert.strictEqual(toSlug('Bánh mì Đặc biệt'), 'banh-mi-dac-biet');
     assert.strictEqual(toSlug('  Khoai tây  chiên  '), 'khoai-tay-chien');
 });
+
+/* ============ Chữ ký VNPay ============ */
+
+test('VNPay: chữ ký đúng thì hợp lệ, sửa dữ liệu thì bị từ chối', () => {
+    const vnpay = require('../utils/vnpay');
+    const secret = 'khoa-bi-mat-thu-nghiem';
+    const query = { vnp_Amount: '15000000', vnp_TxnRef: '12_1700000000000', vnp_OrderInfo: 'Thanh toan don hang A 1' };
+    query.vnp_SecureHash = vnpay.sign(query, secret);
+
+    assert.strictEqual(vnpay.verify(query, secret), true);
+    assert.strictEqual(vnpay.verify({ ...query, vnp_Amount: '100' }, secret), false);
+    assert.strictEqual(vnpay.verify({ ...query, vnp_SecureHash: 'abc' }, secret), false);
+    assert.strictEqual(vnpay.verify({ vnp_Amount: '1' }, secret), false);
+    assert.strictEqual(vnpay.orderIdFromTxnRef('12_1700000000000'), 12);
+});

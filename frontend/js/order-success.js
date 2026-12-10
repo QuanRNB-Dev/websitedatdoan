@@ -1,5 +1,5 @@
 /* =========================================================
-   Trang sau khi đặt hàng: xác nhận và thanh toán (mô phỏng)
+   Trang sau khi đặt hàng: xác nhận và thanh toán qua VNPay
    ========================================================= */
 
 const successContent = document.getElementById('successContent');
@@ -29,19 +29,11 @@ function render(order) {
 
       ${needsPayment ? `
       <div class="card">
-        <h2 class="card-title"><i class="fa-solid fa-credit-card"></i>
-          Thanh toán qua ${order.paymentMethod === 'ewallet' ? 'ZaloPay' : 'thẻ ATM/Credit'}</h2>
-        <p class="sample-note">
-          Đây là bước thanh toán <strong>mô phỏng</strong> phục vụ bài tập. Hệ thống chỉ sinh mã giao dịch
-          và cập nhật trạng thái, không có giao dịch tiền thật.
-        </p>
+        <h2 class="card-title"><i class="fa-solid fa-credit-card"></i> Thanh toán qua VNPay</h2>
         <p class="summary-total"><span>Số tiền cần thanh toán</span><span>${formatPrice(order.total)}</span></p>
         <div style="display:flex; gap:10px; flex-wrap:wrap" class="mt-16">
-          <button type="button" class="btn btn-primary" id="paySuccessButton">
-            <i class="fa-solid fa-check"></i> Mô phỏng thanh toán thành công
-          </button>
-          <button type="button" class="btn btn-outline" id="payFailButton">
-            Mô phỏng thanh toán thất bại
+          <button type="button" class="btn btn-primary" id="vnpayButton">
+            <i class="fa-solid fa-lock"></i> Thanh toán qua VNPay
           </button>
         </div>
       </div>` : ''}
@@ -66,23 +58,23 @@ function render(order) {
 }
 
 function bindPayment(order) {
-    async function pay(outcome, button) {
-        setLoading(button, true, 'Đang xử lý...');
+    document.getElementById('vnpayButton').addEventListener('click', async (e) => {
+        const button = e.currentTarget;
+        setLoading(button, true, 'Đang chuyển sang VNPay...');
         try {
-            const result = await Api.post(`/payments/${order.id}/simulate`, { outcome });
-            showToast(`${result.message} (mã GD: ${result.data.transactionRef})`, 'success');
-            load();
+            const result = await Api.post(`/payments/${order.id}/vnpay`);
+            window.location.href = result.data.paymentUrl;
         } catch (error) {
             showToast(error.message, 'error');
             setLoading(button, false);
         }
-    }
-
-    document.getElementById('paySuccessButton')
-        .addEventListener('click', (e) => pay('success', e.currentTarget));
-    document.getElementById('payFailButton')
-        .addEventListener('click', (e) => pay('fail', e.currentTarget));
+    });
 }
+
+// Thông báo khi VNPay chuyển về. Trạng thái thật vẫn lấy từ đơn hàng (do IPN cập nhật).
+const vnpayResult = new URLSearchParams(window.location.search).get('vnpay');
+if (vnpayResult === 'success') showToast('Thanh toán VNPay thành công', 'success');
+if (vnpayResult === 'fail') showToast('Thanh toán VNPay không thành công. Vui lòng thử lại.', 'error');
 
 async function load() {
     if (!Number.isInteger(orderId) || orderId <= 0) {

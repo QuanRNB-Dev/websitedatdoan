@@ -2,14 +2,12 @@
    Trang đặt hàng: hiển thị biểu mẫu giao hàng và thanh toán
    ========================================================= */
 
-// Giá trị gửi lên máy chủ giữ nguyên (cod / card / ewallet), chỉ đổi tên hiển thị
+// Giá trị gửi lên máy chủ giữ nguyên (cod / card), chỉ đổi tên hiển thị. 'card' = thanh toán qua VNPay
 const PAYMENT_OPTIONS = [
     { value: 'cod', icon: 'fa-money-bill-wave', title: 'Tiền mặt khi nhận hàng (COD)',
       desc: 'Trả tiền mặt cho nhân viên giao hàng.' },
-    { value: 'card', icon: 'fa-credit-card', title: 'Thẻ ATM/Credit',
-      desc: 'Thanh toán qua cổng thanh toán sau khi đặt hàng (giao dịch mô phỏng).' },
-    { value: 'ewallet', icon: 'fa-wallet', title: 'ZaloPay',
-      desc: 'Thanh toán bằng ví ZaloPay sau khi đặt hàng (giao dịch mô phỏng).' }
+    { value: 'card', icon: 'fa-credit-card', title: 'VNPay',
+      desc: 'Thanh toán qua cổng VNPay (thẻ ATM, thẻ quốc tế, QR) sau khi đặt hàng.' }
 ];
 
 function renderPage() {
@@ -77,10 +75,6 @@ function renderPage() {
             <h2 class="card-title"><i class="fa-solid fa-credit-card"></i> Phương thức thanh toán</h2>
             ${payments}
             <p class="form-error" id="paymentError"></p>
-            <p class="sample-note mb-0">
-              Thẻ ATM/Credit và ZaloPay trong bài tập này là giao dịch mô phỏng:
-              hệ thống tự sinh mã giao dịch, không có tiền thật được chuyển.
-            </p>
           </div>
         </div>
 

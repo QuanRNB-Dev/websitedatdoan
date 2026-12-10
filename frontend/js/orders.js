@@ -13,7 +13,7 @@ function statusBadge(status, label) {
 }
 
 function paymentLabel(method, status) {
-    const methods = { cod: 'Khi nhận hàng', ewallet: 'ZaloPay', card: 'Thẻ ATM/Credit' };
+    const methods = { cod: 'Khi nhận hàng', ewallet: 'ZaloPay', card: 'VNPay' };
     const statuses = { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán', failed: 'Thanh toán lỗi' };
     const badgeClass = status === 'paid' ? 'badge-paid' : status === 'failed' ? 'badge-failed' : 'badge-unpaid';
     return `${escapeHtml(methods[method] || method)} ·
