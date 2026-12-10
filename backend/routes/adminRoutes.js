@@ -14,6 +14,12 @@ router.put('/products/:id', wrap(controller.updateProduct));
 router.patch('/products/:id/availability', wrap(controller.toggleProduct));
 router.delete('/products/:id', wrap(controller.deleteProduct));
 
+// Nguyên liệu và định lượng món ăn
+router.get('/ingredients', wrap(controller.listIngredients));
+router.post('/ingredients', wrap(controller.createIngredient));
+router.get('/products/:id/recipe', wrap(controller.getRecipe));
+router.put('/products/:id/recipe', wrap(controller.saveRecipe));
+
 // Tải ảnh món ăn lên (lưu trong CSDL, trả về đường dẫn /api/images/:id)
 router.post('/uploads', wrap(require('../controllers/imageController').upload));
 
@@ -36,6 +42,7 @@ router.patch('/store/status', wrap(controller.setStoreStatus));
 // Mã giảm giá
 router.get('/promotions', wrap(controller.listPromotions));
 router.post('/promotions', wrap(controller.createPromotion));
+router.put('/promotions/:id', wrap(controller.updatePromotion));
 router.patch('/promotions/:id/status', wrap(controller.togglePromotion));
 router.delete('/promotions/:id', wrap(controller.deletePromotion));
 

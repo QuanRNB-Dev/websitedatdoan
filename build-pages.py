@@ -118,7 +118,7 @@ BASE_SCRIPTS = ["api.js", "cart.js", "layout.js"]
 # File JS được tách nhỏ: các phần nằm trong js/<tên file>/ và phải nạp TRƯỚC file chính.
 SCRIPT_PARTS = {
     "account.js": ["profile.js", "password.js", "address-list.js", "address-dialog.js"],
-    "admin-products.js": ["image-upload.js", "product-table.js", "product-form.js"],
+    "admin-products.js": ["image-upload.js", "product-table.js", "product-form.js", "recipe-form.js"],
     "cart-page.js": ["voucher.js", "render-cart.js", "cart-events.js"],
     "cart.js": ["cart-options.js", "guest-cart.js"],
     "checkout.js": ["order-summary.js", "render-checkout.js", "place-order.js"],
@@ -571,6 +571,19 @@ STAFF_ORDERS_BODY = """      <section class="page-wrap">
           </button>
         </div>
 
+        <div class="filter-bar" id="rangeBar">
+          <select id="rangePreset" aria-label="Khoảng thời gian">
+            <option value="">Tất cả thời gian</option>
+            <option value="today">Hôm nay</option>
+            <option value="7">7 ngày qua</option>
+            <option value="30">30 ngày qua</option>
+            <option value="month">Tháng này</option>
+            <option value="custom">Tùy chọn</option>
+          </select>
+          <input type="date" id="fromDate" aria-label="Từ ngày" />
+          <input type="date" id="toDate" aria-label="Đến ngày" />
+        </div>
+
         <div class="stat-grid" id="summaryGrid"></div>
 
         <div class="card">
@@ -763,6 +776,39 @@ ADMIN_PRODUCTS_BODY = """        <div class="admin-topbar">
             </form>
           </div>
         </div>
+
+        <div class="modal-backdrop" id="recipeModal" hidden>
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="recipeModalTitle" style="max-width: 720px">
+            <h3 id="recipeModalTitle">Định lượng món ăn</h3>
+            <p class="field-hint">Lượng nguyên liệu dùng cho 1 phần món, ví dụ 120 g bột mì, 1 lát phô mai.</p>
+            <p class="form-error" id="recipeError"></p>
+            <div class="table-wrap">
+              <table class="data-table recipe-table">
+                <thead>
+                  <tr><th>Nguyên liệu</th><th class="num">Lượng / 1 phần</th><th style="width: 56px"></th></tr>
+                </thead>
+                <tbody id="recipeBody"></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm mt-16" id="addRecipeRow">
+              <i class="fa-solid fa-plus"></i> Thêm dòng
+            </button>
+            <div class="recipe-new">
+              <p><i class="fa-solid fa-seedling"></i> Chưa có nguyên liệu trong danh sách? Tạo mới:</p>
+              <form id="newIngredientForm">
+                <input type="text" id="newIngredientName" maxlength="100" placeholder="Tên, ví dụ: Bột mì"
+                       aria-label="Tên nguyên liệu mới" />
+                <input type="text" id="newIngredientUnit" maxlength="20" placeholder="Đơn vị: g, ml, cái"
+                       aria-label="Đơn vị tính" />
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Tạo</button>
+              </form>
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-ghost" id="cancelRecipe">Hủy</button>
+              <button type="button" class="btn btn-primary" id="saveRecipe">Lưu định lượng</button>
+            </div>
+          </div>
+        </div>
 """
 
 ADMIN_CATEGORIES_BODY = """        <div class="admin-topbar">
@@ -904,7 +950,7 @@ ADMIN_PROMOTIONS_BODY = """        <div class="admin-topbar">
 
         <div class="modal-backdrop" id="promotionModal" hidden>
           <div class="modal" role="dialog" aria-modal="true">
-            <h3>Thêm mã giảm giá</h3>
+            <h3 id="promotionModalTitle">Thêm mã giảm giá</h3>
             <form id="promotionForm">
               <p class="form-error" id="promotionError"></p>
               <div class="field">

@@ -4,6 +4,7 @@
    - image-upload.js
    - product-table.js
    - product-form.js
+   - recipe-form.js
    ========================================================= */
 
 const tableBody = document.getElementById('productTableBody');

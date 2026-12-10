@@ -41,6 +41,7 @@ async function loadProducts(page = 1) {
               <td>
                 <div class="actions">
                   <button type="button" class="btn btn-ghost btn-sm" data-edit="${product.id}">Sửa</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-recipe="${product.id}">Định lượng</button>
                   <button type="button" class="btn btn-ghost btn-sm" data-toggle="${product.id}"
                           data-available="${product.is_available ? '1' : '0'}">
                       ${product.is_available ? 'Ẩn' : 'Hiện'}</button>
@@ -62,6 +63,12 @@ function bindRowActions(products) {
         button.addEventListener('click', () => {
             const product = products.find((p) => p.id === Number(button.dataset.edit));
             openModal(product);
+        });
+    });
+
+    tableBody.querySelectorAll('button[data-recipe]').forEach((button) => {
+        button.addEventListener('click', () => {
+            openRecipe(products.find((p) => p.id === Number(button.dataset.recipe)));
         });
     });
 

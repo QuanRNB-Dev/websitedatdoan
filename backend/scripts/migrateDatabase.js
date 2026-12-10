@@ -80,6 +80,30 @@ const STEPS = [
         },
         run: (c) => c.query(
             "ALTER TABLE promotions MODIFY discount_type ENUM('percent','fixed','freeship') NOT NULL")
+    },
+    {
+        name: 'Bảng ingredients (nguyên liệu)',
+        done: (c) => tableExists(c, 'ingredients'),
+        run: (c) => c.query(`
+            CREATE TABLE ingredients (
+              id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+              name VARCHAR(100) NOT NULL UNIQUE,
+              unit VARCHAR(20) NOT NULL,
+              created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`)
+    },
+    {
+        name: 'Bảng product_ingredients (định lượng món ăn)',
+        done: (c) => tableExists(c, 'product_ingredients'),
+        run: (c) => c.query(`
+            CREATE TABLE product_ingredients (
+              product_id INT UNSIGNED NOT NULL,
+              ingredient_id INT UNSIGNED NOT NULL,
+              quantity DECIMAL(10,2) NOT NULL,
+              PRIMARY KEY (product_id, ingredient_id),
+              FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+              FOREIGN KEY (ingredient_id) REFERENCES ingredients(id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`)
     }
 ];
 

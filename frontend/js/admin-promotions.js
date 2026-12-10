@@ -6,6 +6,10 @@ const tableBody = document.getElementById('promotionTableBody');
 const modal = document.getElementById('promotionModal');
 const form = document.getElementById('promotionForm');
 const errorEl = document.getElementById('promotionError');
+const modalTitle = document.getElementById('promotionModalTitle');
+
+let promotions = [];
+let editingId = null;
 
 function discountLabel(promotion) {
     if (promotion.discount_type === 'freeship') {
@@ -30,6 +34,7 @@ async function load() {
         }
 
         const now = new Date();
+        promotions = result.data;
         tableBody.innerHTML = result.data.map((promotion) => {
             const expired = new Date(promotion.ends_at) < now;
             const usage = promotion.usage_limit != null
@@ -53,6 +58,7 @@ async function load() {
                   ${promotion.is_active ? 'Đang bật' : 'Đã tắt'}</span></td>
               <td>
                 <div class="actions">
+                  <button type="button" class="btn btn-ghost btn-sm" data-edit="${promotion.id}">Sửa</button>
                   <button type="button" class="btn btn-ghost btn-sm" data-toggle="${promotion.id}"
                           data-active="${promotion.is_active ? '1' : '0'}">
                       ${promotion.is_active ? 'Tắt' : 'Bật'}</button>
@@ -62,6 +68,12 @@ async function load() {
               </td>
             </tr>`;
         }).join('');
+
+        tableBody.querySelectorAll('button[data-edit]').forEach((button) => {
+            button.addEventListener('click', () => {
+                openModal(promotions.find((p) => p.id === Number(button.dataset.edit)));
+            });
+        });
 
         tableBody.querySelectorAll('button[data-toggle]').forEach((button) => {
             button.addEventListener('click', async () => {
@@ -99,17 +111,33 @@ async function load() {
     }
 }
 
-function openModal() {
+// promotion = null: thêm mới; có giá trị: sửa mã đó
+function openModal(promotion = null) {
+    editingId = promotion ? promotion.id : null;
+    modalTitle.textContent = promotion ? `Sửa mã ${promotion.code}` : 'Thêm mã giảm giá';
     errorEl.textContent = '';
     form.reset();
-    document.getElementById('promoMinOrder').value = '0';
 
-    // Mặc định hiệu lực từ hôm nay đến 30 ngày sau
-    const now = new Date();
-    const later = new Date(now.getTime() + 30 * 24 * 3600 * 1000);
+    // Ngày giờ theo giờ máy, dạng dùng cho ô datetime-local
     const format = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    document.getElementById('promoStart').value = format(now);
-    document.getElementById('promoEnd').value = format(later);
+    const now = new Date();
+
+    if (promotion) {
+        document.getElementById('promoCode').value = promotion.code;
+        document.getElementById('promoDescription').value = promotion.description || '';
+        document.getElementById('promoType').value = promotion.discount_type;
+        document.getElementById('promoValue').value = promotion.discount_type === 'freeship' ? '' : promotion.discount_value;
+        document.getElementById('promoMinOrder').value = promotion.min_order;
+        document.getElementById('promoMaxDiscount').value = promotion.max_discount != null ? promotion.max_discount : '';
+        document.getElementById('promoStart').value = format(new Date(promotion.starts_at));
+        document.getElementById('promoEnd').value = format(new Date(promotion.ends_at));
+        document.getElementById('promoLimit').value = promotion.usage_limit != null ? promotion.usage_limit : '';
+    } else {
+        // Mặc định hiệu lực từ hôm nay đến 30 ngày sau
+        document.getElementById('promoMinOrder').value = '0';
+        document.getElementById('promoStart').value = format(now);
+        document.getElementById('promoEnd').value = format(new Date(now.getTime() + 30 * 24 * 3600 * 1000));
+    }
     syncValueField();
 
     modal.hidden = false;
@@ -127,6 +155,7 @@ document.getElementById('promoType').addEventListener('change', syncValueField);
 
 function closeModal() {
     modal.hidden = true;
+    editingId = null;
 }
 
 form.addEventListener('submit', async (event) => {
@@ -166,8 +195,10 @@ form.addEventListener('submit', async (event) => {
     const button = form.querySelector('button[type="submit"]');
     setLoading(button, true, 'Đang lưu...');
     try {
-        await Api.post('/admin/promotions', payload);
-        showToast('Đã thêm mã giảm giá', 'success');
+        const result = editingId
+            ? await Api.put(`/admin/promotions/${editingId}`, payload)
+            : await Api.post('/admin/promotions', payload);
+        showToast(result.message, 'success');
         closeModal();
         load();
     } catch (error) {
@@ -177,7 +208,7 @@ form.addEventListener('submit', async (event) => {
     }
 });
 
-document.getElementById('addPromotionButton').addEventListener('click', openModal);
+document.getElementById('addPromotionButton').addEventListener('click', () => openModal());
 document.getElementById('cancelPromotion').addEventListener('click', closeModal);
 modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
 

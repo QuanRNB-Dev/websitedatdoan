@@ -4,6 +4,7 @@ const Category = require('../models/categoryModel');
 const Promotion = require('../models/promotionModel');
 const Store = require('../models/storeModel');
 const Order = require('../models/orderModel');
+const Ingredient = require('../models/ingredientModel');
 const HttpError = require('../utils/httpError');
 const { toSlug, isEmail, isPhone, normalizePhone } = require('../utils/validators');
 
@@ -155,6 +156,46 @@ exports.deleteProduct = async (req, res) => {
     const ok = await Product.remove(id);
     if (!ok) throw new HttpError(404, 'Không tìm thấy món ăn');
     res.json({ success: true, message: 'Đã xóa món ăn' });
+};
+
+/* ====================== NGUYÊN LIỆU & ĐỊNH LƯỢNG ====================== */
+
+// GET /api/admin/ingredients
+exports.listIngredients = async (req, res) => {
+    res.json({ success: true, data: await Ingredient.list() });
+};
+
+// POST /api/admin/ingredients  { name, unit }
+exports.createIngredient = async (req, res) => {
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    const unit = typeof req.body.unit === 'string' ? req.body.unit.trim() : '';
+    if (name.length < 1 || name.length > 100) throw new HttpError(400, 'Tên nguyên liệu phải từ 1 đến 100 ký tự');
+    if (unit.length < 1 || unit.length > 20) throw new HttpError(400, 'Đơn vị tính phải từ 1 đến 20 ký tự (g, ml, cái...)');
+    if (await Ingredient.nameExists(name)) throw new HttpError(409, 'Nguyên liệu này đã có');
+
+    const id = await Ingredient.create({ name, unit });
+    res.status(201).json({ success: true, message: 'Đã thêm nguyên liệu', data: { id, name, unit } });
+};
+
+// GET /api/admin/products/:id/recipe - định lượng cho 1 phần món
+exports.getRecipe = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!await Product.findById(id)) throw new HttpError(404, 'Không tìm thấy món ăn');
+    res.json({ success: true, data: await Ingredient.getRecipe(id) });
+};
+
+// PUT /api/admin/products/:id/recipe  { items: [{ ingredientId, quantity }] }
+exports.saveRecipe = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!await Product.findById(id)) throw new HttpError(404, 'Không tìm thấy món ăn');
+
+    const items = Ingredient.normalizeRecipe(req.body.items);
+    if (await Ingredient.countByIds(items.map((i) => i.ingredientId)) !== items.length) {
+        throw new HttpError(400, 'Có nguyên liệu không tồn tại');
+    }
+
+    await Ingredient.saveRecipe(id, items);
+    res.json({ success: true, message: 'Đã lưu định lượng món ăn', data: await Ingredient.getRecipe(id) });
 };
 
 /* ====================== QUẢN LÝ DANH MỤC ====================== */
@@ -357,42 +398,63 @@ exports.listPromotions = async (req, res) => {
     res.json({ success: true, data: items });
 };
 
-// POST /api/admin/promotions
-exports.createPromotion = async (req, res) => {
-    const code = String(req.body.code || '').trim().toUpperCase();
+// Kiểm tra dữ liệu mã giảm giá gửi lên (dùng chung cho thêm và sửa)
+function validatePromotion(body) {
+    const code = String(body.code || '').trim().toUpperCase();
     if (!/^[A-Z0-9]{3,30}$/.test(code)) {
         throw new HttpError(400, 'Mã giảm giá chỉ gồm chữ in hoa và số, dài 3-30 ký tự');
     }
-    if (await Promotion.findActiveByCode(code)) throw new HttpError(409, 'Mã giảm giá đã tồn tại');
 
-    const discountType = ['fixed', 'freeship'].includes(req.body.discountType) ? req.body.discountType : 'percent';
+    const discountType = ['fixed', 'freeship'].includes(body.discountType) ? body.discountType : 'percent';
     // Mã miễn phí giao hàng không cần giá trị giảm: số tiền giảm = phí giao hàng
-    const discountValue = discountType === 'freeship' ? 0 : Number(req.body.discountValue);
+    const discountValue = discountType === 'freeship' ? 0 : Number(body.discountValue);
     if (discountType !== 'freeship' && (!Number.isInteger(discountValue) || discountValue <= 0)) {
         throw new HttpError(400, 'Giá trị giảm phải là số nguyên dương');
     }
     if (discountType === 'percent' && discountValue > 100) {
         throw new HttpError(400, 'Giảm theo phần trăm không được vượt quá 100');
     }
-    if (!req.body.startsAt || !req.body.endsAt) throw new HttpError(400, 'Vui lòng chọn thời gian hiệu lực');
-    if (new Date(req.body.endsAt) <= new Date(req.body.startsAt)) {
+    if (!body.startsAt || !body.endsAt) throw new HttpError(400, 'Vui lòng chọn thời gian hiệu lực');
+    if (new Date(body.endsAt) <= new Date(body.startsAt)) {
         throw new HttpError(400, 'Ngày kết thúc phải sau ngày bắt đầu');
     }
 
-    const id = await Promotion.create({
+    return {
         code,
-        description: (req.body.description || '').trim().slice(0, 255) || null,
+        description: String(body.description || '').trim().slice(0, 255) || null,
         discountType,
         discountValue,
-        minOrder: Number(req.body.minOrder) || 0,
-        maxDiscount: req.body.maxDiscount ? Number(req.body.maxDiscount) : null,
-        startsAt: req.body.startsAt,
-        endsAt: req.body.endsAt,
-        usageLimit: req.body.usageLimit ? Number(req.body.usageLimit) : null,
-        isActive: req.body.isActive !== false
-    });
+        minOrder: Number(body.minOrder) || 0,
+        maxDiscount: body.maxDiscount ? Number(body.maxDiscount) : null,
+        startsAt: body.startsAt,
+        endsAt: body.endsAt,
+        usageLimit: body.usageLimit ? Number(body.usageLimit) : null
+    };
+}
 
-    res.status(201).json({ success: true, message: 'Đã thêm mã giảm giá', data: { id, code } });
+// POST /api/admin/promotions
+exports.createPromotion = async (req, res) => {
+    const data = validatePromotion(req.body);
+    if (await Promotion.codeExists(data.code)) throw new HttpError(409, 'Mã giảm giá đã tồn tại');
+
+    const id = await Promotion.create({ ...data, isActive: req.body.isActive !== false });
+    res.status(201).json({ success: true, message: 'Đã thêm mã giảm giá', data: { id, code: data.code } });
+};
+
+// PUT /api/admin/promotions/:id - sửa thông tin mã (bật/tắt dùng API riêng)
+exports.updatePromotion = async (req, res) => {
+    const id = Number(req.params.id);
+    const existing = await Promotion.findById(id);
+    if (!existing) throw new HttpError(404, 'Không tìm thấy mã giảm giá');
+
+    const data = validatePromotion(req.body);
+    if (await Promotion.codeExists(data.code, id)) throw new HttpError(409, 'Mã giảm giá đã tồn tại');
+    if (data.usageLimit != null && data.usageLimit < existing.used_count) {
+        throw new HttpError(400, `Mã đã được dùng ${existing.used_count} lần, giới hạn lượt dùng không được nhỏ hơn số này`);
+    }
+
+    await Promotion.update(id, data);
+    res.json({ success: true, message: 'Đã cập nhật mã giảm giá' });
 };
 
 // PATCH /api/admin/promotions/:id/status

@@ -221,3 +221,18 @@ test('VNPay: chữ ký đúng thì hợp lệ, sửa dữ liệu thì bị từ 
     assert.strictEqual(vnpay.verify({ vnp_Amount: '1' }, secret), false);
     assert.strictEqual(vnpay.orderIdFromTxnRef('12_1700000000000'), 12);
 });
+
+/* ============ Định lượng món ăn ============ */
+
+test('Định lượng: chuẩn hóa dữ liệu hợp lệ, từ chối dữ liệu sai', () => {
+    const { normalizeRecipe } = require('../models/ingredientModel');
+    assert.deepStrictEqual(
+        normalizeRecipe([{ ingredientId: '3', quantity: '120.456' }, { ingredientId: 5, quantity: 1 }]),
+        [{ ingredientId: 3, quantity: 120.46 }, { ingredientId: 5, quantity: 1 }]);
+    assert.deepStrictEqual(normalizeRecipe([]), []);
+    assert.throws(() => normalizeRecipe('abc'), /không hợp lệ/);
+    assert.throws(() => normalizeRecipe([{ ingredientId: 0, quantity: 10 }]), /chọn nguyên liệu/);
+    assert.throws(() => normalizeRecipe([{ ingredientId: 1, quantity: 0 }]), /lớn hơn 0/);
+    assert.throws(() => normalizeRecipe([{ ingredientId: 1, quantity: 'x' }]), /lớn hơn 0/);
+    assert.throws(() => normalizeRecipe([{ ingredientId: 1, quantity: 5 }, { ingredientId: 1, quantity: 6 }]), /nhiều lần/);
+});

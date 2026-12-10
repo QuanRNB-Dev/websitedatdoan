@@ -9,7 +9,7 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS reviews, payments, order_status_history, order_items, orders,
-  cart_items, carts, promotions, product_images, products, categories, addresses, users, store_info;
+  cart_items, carts, promotions, product_ingredients, ingredients, product_images, products, categories, addresses, users, store_info;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -93,6 +93,25 @@ CREATE TABLE product_images (
   mime_type VARCHAR(30) NOT NULL,
   data MEDIUMBLOB NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- Nguyên liệu và định lượng món ăn (mỗi phần món dùng bao nhiêu g/ml/cái...)
+-- ---------------------------------------------------------------------
+CREATE TABLE ingredients (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL UNIQUE,
+  unit VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE product_ingredients (
+  product_id INT UNSIGNED NOT NULL,
+  ingredient_id INT UNSIGNED NOT NULL,
+  quantity DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (product_id, ingredient_id),
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+  FOREIGN KEY (ingredient_id) REFERENCES ingredients(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------

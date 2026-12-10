@@ -43,6 +43,27 @@ async function create(data) {
     return result.insertId;
 }
 
+async function findById(id) {
+    const [rows] = await db.query('SELECT * FROM promotions WHERE id = ? LIMIT 1', [id]);
+    return rows[0] || null;
+}
+
+// Cột code là UNIQUE: kiểm tra trùng với mọi mã (kể cả mã đã tắt/hết hạn)
+async function codeExists(code, excludeId = 0) {
+    const [rows] = await db.query('SELECT id FROM promotions WHERE code = ? AND id <> ? LIMIT 1',
+        [String(code).toUpperCase(), excludeId]);
+    return rows.length > 0;
+}
+
+async function update(id, data) {
+    const [result] = await db.query(
+        `UPDATE promotions SET code = ?, description = ?, discount_type = ?, discount_value = ?, min_order = ?,
+            max_discount = ?, starts_at = ?, ends_at = ?, usage_limit = ? WHERE id = ?`,
+        [data.code.toUpperCase(), data.description, data.discountType, data.discountValue,
+         data.minOrder, data.maxDiscount, data.startsAt, data.endsAt, data.usageLimit, id]);
+    return result.affectedRows > 0;
+}
+
 async function setActive(id, isActive) {
     const [result] = await db.query('UPDATE promotions SET is_active = ? WHERE id = ?',
         [isActive ? 1 : 0, id]);
@@ -97,5 +118,5 @@ function calculateDiscount(promotion, subtotal, deliveryFee = 0) {
 
 module.exports = {
     formatVnd, findActiveByCode, findAll, findAvailable, increaseUsage, decreaseUsage,
-    create, setActive, remove, calculateDiscount
+    create, findById, codeExists, update, setActive, remove, calculateDiscount
 };
