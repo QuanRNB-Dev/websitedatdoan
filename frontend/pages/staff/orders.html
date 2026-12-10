@@ -72,6 +72,19 @@
           </button>
         </div>
 
+        <div class="filter-bar" id="rangeBar">
+          <select id="rangePreset" aria-label="Khoảng thời gian">
+            <option value="">Tất cả thời gian</option>
+            <option value="today">Hôm nay</option>
+            <option value="7">7 ngày qua</option>
+            <option value="30">30 ngày qua</option>
+            <option value="month">Tháng này</option>
+            <option value="custom">Tùy chọn</option>
+          </select>
+          <input type="date" id="fromDate" aria-label="Từ ngày" />
+          <input type="date" id="toDate" aria-label="Đến ngày" />
+        </div>
+
         <div class="stat-grid" id="summaryGrid"></div>
 
         <div class="card">

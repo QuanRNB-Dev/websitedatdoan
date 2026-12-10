@@ -35,6 +35,14 @@ resetFilter.addEventListener('click', () => {
 
 refreshButton.addEventListener('click', refresh);
 
+// Đổi khoảng thời gian: cập nhật cả thống kê và danh sách đơn
+rangePreset.addEventListener('change', () => { applyPreset(); currentPage = 1; refresh(); });
+[fromDate, toDate].forEach((input) => input.addEventListener('change', () => {
+    rangePreset.value = 'custom';
+    currentPage = 1;
+    refresh();
+}));
+
 (async function init() {
     if (!await requireRole('staff', 'admin')) return;
     refresh();

@@ -324,8 +324,14 @@ async function getStatistics({ fromDate, toDate } = {}) {
     return { totals, byDay, topProducts };
 }
 
-async function countByStatus() {
-    const [rows] = await db.query('SELECT status, COUNT(*) AS total FROM orders GROUP BY status');
+async function countByStatus({ fromDate, toDate } = {}) {
+    const where = [];
+    const params = [];
+    if (fromDate) { where.push('created_at >= ?'); params.push(fromDate); }
+    if (toDate) { where.push('created_at <= ?'); params.push(toDate); }
+    const [rows] = await db.query(
+        `SELECT status, COUNT(*) AS total FROM orders ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+         GROUP BY status`, params);
     const result = { pending: 0, preparing: 0, delivering: 0, completed: 0, cancelled: 0 };
     rows.forEach((row) => { result[row.status] = row.total; });
     return result;

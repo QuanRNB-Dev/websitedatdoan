@@ -15,6 +15,7 @@ async function loadOrders(page = 1) {
     const params = new URLSearchParams({ page: String(page), limit: '15' });
     if (filterKeyword.value.trim()) params.set('q', filterKeyword.value.trim());
     if (filterStatus.value) params.set('status', filterStatus.value);
+    addRangeParams(params);
 
     try {
         const result = await Api.get('/staff/orders?' + params.toString());

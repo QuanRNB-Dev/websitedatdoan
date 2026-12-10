@@ -38,10 +38,14 @@ exports.listOrders = async (req, res) => {
     });
 };
 
-// GET /api/staff/orders/summary - số đơn theo từng trạng thái
+// GET /api/staff/orders/summary?from=&to= - số đơn theo trạng thái, tổng đơn và doanh thu trong khoảng thời gian
 exports.summary = async (req, res) => {
-    const counts = await Order.countByStatus();
-    res.json({ success: true, data: counts });
+    const range = { fromDate: req.query.from || undefined, toDate: req.query.to || undefined };
+    const [counts, stats] = await Promise.all([Order.countByStatus(range), Order.getStatistics(range)]);
+    res.json({
+        success: true,
+        data: { ...counts, orderCount: stats.totals.order_count, revenue: Number(stats.totals.revenue) }
+    });
 };
 
 // GET /api/staff/orders/:id
