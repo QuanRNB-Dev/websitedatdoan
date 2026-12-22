@@ -36,6 +36,9 @@ module.exports = {
         port: Number(process.env.DB_PORT) || 3306,
         ssl: getDbSsl()
     },
+    // Bật 2 nút giả lập quét mã thành công/thất bại để test. PHẢI tắt khi chạy thật:
+    // khi bật, khách tự đánh dấu đơn đã thanh toán được mà không trả tiền.
+    PAYMENT_SIMULATION: String(process.env.PAYMENT_SIMULATION).toLowerCase() === 'true',
     VNPAY: {
         tmnCode: process.env.VNP_TMN_CODE || '',
         hashSecret: process.env.VNP_HASH_SECRET || '',

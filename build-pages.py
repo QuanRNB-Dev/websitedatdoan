@@ -611,11 +611,12 @@ STAFF_ORDERS_BODY = """      <section class="page-wrap">
                   <th class="num">Tổng tiền</th>
                   <th>Thanh toán</th>
                   <th>Trạng thái</th>
+                  <th>Người xử lý</th>
                   <th>Thao tác</th>
                 </tr>
               </thead>
               <tbody id="orderTableBody">
-                <tr><td colspan="7" class="loading-text">Đang tải đơn hàng...</td></tr>
+                <tr><td colspan="8" class="loading-text">Đang tải đơn hàng...</td></tr>
               </tbody>
             </table>
           </div>

@@ -90,7 +90,10 @@ registerForm.addEventListener('submit', async function (event) {
         Auth.save(result.data.token, result.data.user, true);
         await Cart.mergeGuestCart();
         showToast('Đăng ký thành công! Đang chuyển đến trang chủ...', 'success');
-        setTimeout(() => { window.location.href = pageUrl('index.html'); }, 900);
+        // Quay lại trang người dùng định vào trước đó (chỉ đường dẫn nội bộ)
+        const next = new URLSearchParams(window.location.search).get('next');
+        const destination = next && /^\/(?![\/\\])/.test(next) ? next : pageUrl('index.html');
+        setTimeout(() => { window.location.href = destination; }, 900);
     } catch (error) {
         errorMessage.textContent = error.message;
         if (error.status === 409) {

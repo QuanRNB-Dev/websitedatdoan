@@ -2,17 +2,22 @@ const crypto = require('crypto');
 const Order = require('../models/orderModel');
 const HttpError = require('../utils/httpError');
 const vnpay = require('../utils/vnpay');
-const { VNPAY } = require('../config/env');
+const { VNPAY, PAYMENT_SIMULATION } = require('../config/env');
 
 /**
- * LƯU Ý: dự án chưa tích hợp cổng thanh toán thật.
- * Thanh toán bằng ví điện tử / thẻ ở đây là MÔ PHỎNG: hệ thống tự sinh mã
- * giao dịch và cập nhật trạng thái, không có giao dịch tiền thật nào diễn ra.
- * Khi triển khai thật cần thay bằng VNPay / MoMo / ZaloPay và xác thực chữ ký.
+ * Thanh toán thật đi qua VNPay (createVnpay / vnpayIpn bên dưới).
+ * simulate chỉ để test: giả lập quét mã thành công/thất bại, không có tiền thật.
+ * Chỉ chạy khi PAYMENT_SIMULATION=true trong .env.
  */
+
+// GET /api/payments/options - giao diện biết có hiện nút giả lập hay không
+exports.options = (req, res) => {
+    res.json({ success: true, data: { simulation: PAYMENT_SIMULATION } });
+};
 
 // POST /api/payments/:orderId/simulate
 exports.simulate = async (req, res) => {
+    if (!PAYMENT_SIMULATION) throw new HttpError(403, 'Chức năng giả lập thanh toán đang tắt');
     const order = await Order.findById(Number(req.params.orderId));
     if (!order) throw new HttpError(404, 'Không tìm thấy đơn hàng');
     if (order.user_id !== Number(req.user.id)) {

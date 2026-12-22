@@ -5,7 +5,7 @@
 const successContent = document.getElementById('successContent');
 const orderId = Number(new URLSearchParams(window.location.search).get('id'));
 
-function render(order) {
+function render(order, simulation = false) {
     const needsPayment = order.paymentMethod !== 'cod' && order.paymentStatus !== 'paid';
 
     const items = order.items.map((item) => `
@@ -36,6 +36,18 @@ function render(order) {
             <i class="fa-solid fa-lock"></i> Thanh toán qua VNPay
           </button>
         </div>
+        ${simulation ? `
+        <div class="sample-note mt-16">
+          <strong>Chế độ thử nghiệm:</strong> giả lập kết quả quét mã VNPay, không có giao dịch tiền thật.
+          <div style="display:flex; gap:10px; flex-wrap:wrap" class="mt-16">
+            <button type="button" class="btn btn-primary btn-sm" id="simulateSuccess">
+              <i class="fa-solid fa-check"></i> Quét mã thành công
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="simulateFail">
+              <i class="fa-solid fa-xmark"></i> Quét mã thất bại
+            </button>
+          </div>
+        </div>` : ''}
       </div>` : ''}
 
       <div class="card">
@@ -54,10 +66,10 @@ function render(order) {
         <a href="${pageUrl(`menu.html`)}" class="btn btn-ghost">Tiếp tục đặt món</a>
       </div>`;
 
-    if (needsPayment) bindPayment(order);
+    if (needsPayment) bindPayment(order, simulation);
 }
 
-function bindPayment(order) {
+function bindPayment(order, simulation) {
     document.getElementById('vnpayButton').addEventListener('click', async (e) => {
         const button = e.currentTarget;
         setLoading(button, true, 'Đang chuyển sang VNPay...');
@@ -69,6 +81,20 @@ function bindPayment(order) {
             setLoading(button, false);
         }
     });
+
+    if (!simulation) return;
+    async function simulate(outcome, button) {
+        setLoading(button, true, 'Đang xử lý...');
+        try {
+            const result = await Api.post(`/payments/${order.id}/simulate`, { outcome });
+            showToast(`${result.message} (mã GD: ${result.data.transactionRef})`, 'success');
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+        load(); // tải lại để hiện trạng thái thanh toán mới
+    }
+    document.getElementById('simulateSuccess').addEventListener('click', (e) => simulate('success', e.currentTarget));
+    document.getElementById('simulateFail').addEventListener('click', (e) => simulate('fail', e.currentTarget));
 }
 
 // Thông báo khi VNPay chuyển về. Trạng thái thật vẫn lấy từ đơn hàng (do IPN cập nhật).
@@ -89,8 +115,11 @@ async function load() {
     }
 
     try {
-        const result = await Api.get('/orders/' + orderId);
-        render(result.data);
+        const [result, options] = await Promise.all([
+            Api.get('/orders/' + orderId),
+            Api.get('/payments/options').catch(() => ({ data: { simulation: false } }))
+        ]);
+        render(result.data, options.data.simulation);
     } catch (error) {
         successContent.innerHTML = `<div class="card"><div class="empty-state">
             <i class="fa-solid fa-triangle-exclamation"></i>${escapeHtml(error.message)}</div></div>`;

@@ -9,6 +9,7 @@ router.get('/vnpay/return', controller.vnpayReturn);
 
 router.use(requireAuth);
 
+router.get('/options', controller.options); // đặt trước '/:orderId'
 router.get('/:orderId', wrap(controller.get));
 router.post('/:orderId/simulate', wrap(controller.simulate));
 router.post('/:orderId/vnpay', wrap(controller.createVnpay));

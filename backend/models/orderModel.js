@@ -174,7 +174,8 @@ async function getItems(orderId) {
 
 async function getHistory(orderId) {
     const [rows] = await db.query(
-        `SELECT h.status, h.note, h.created_at, u.full_name AS changed_by_name
+        `SELECT h.status, h.note, h.created_at, h.changed_by AS changed_by_id,
+                u.full_name AS changed_by_name, u.role AS changed_by_role
          FROM order_status_history h
          LEFT JOIN users u ON u.id = h.changed_by
          WHERE h.order_id = ? ORDER BY h.id ASC`, [orderId]);
@@ -210,7 +211,11 @@ async function search({ userId, status, keyword, fromDate, toDate, page = 1, lim
     const [rows] = await db.query(
         `SELECT o.id, o.order_code, o.receiver_name, o.receiver_phone, o.total, o.status,
                 o.payment_method, o.payment_status, o.created_at, u.full_name AS customer_name,
-                (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.id) AS item_count
+                (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.id) AS item_count,
+                (SELECT CONCAT(su.full_name, ' #', su.id) FROM order_status_history h
+                   JOIN users su ON su.id = h.changed_by
+                  WHERE h.order_id = o.id AND h.status <> 'pending' AND su.role IN ('staff', 'admin')
+                  ORDER BY h.id DESC LIMIT 1) AS last_handler
          FROM orders o JOIN users u ON u.id = o.user_id
          ${whereSql} ORDER BY o.created_at DESC, o.id DESC LIMIT ? OFFSET ?`,
         [...params, safeLimit, offset]);

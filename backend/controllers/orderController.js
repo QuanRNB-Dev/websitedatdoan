@@ -44,6 +44,8 @@ function serializeOrder(order, items, history, payment) {
             statusLabel: Order.STATUS_LABEL[h.status],
             note: h.note,
             changedBy: h.changed_by_name,
+            changedById: h.changed_by_id,
+            changedByRole: h.changed_by_role,
             createdAt: h.created_at
         })),
         payment: payment || null
@@ -193,7 +195,11 @@ exports.detail = async (req, res) => {
     ]);
 
     const data = serializeOrder(order, items, history, payment);
-    if (!isStaff) delete data.customer;
+    if (!isStaff) {
+        delete data.customer;
+        // Khách chỉ cần biết tên người xử lý, không cần mã tài khoản nhân viên
+        data.history.forEach((h) => { delete h.changedById; });
+    }
 
     res.json({ success: true, data });
 };

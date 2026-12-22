@@ -73,3 +73,51 @@ function bindAddToCart(container, products) {
 window.renderProductCard = renderProductCard;
 window.bindAddToCart = bindAddToCart;
 window.PLACEHOLDER_IMAGE = PLACEHOLDER_IMAGE;
+
+/* ---------- Khách chưa đăng nhập: bấm vào món thì mời đăng nhập ---------- */
+
+function showLoginPrompt(returnUrl) {
+    if (document.querySelector('.login-prompt')) return;
+    const next = encodeURIComponent(returnUrl);
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop login-prompt';
+    backdrop.innerHTML = `
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginPromptTitle" style="max-width:420px; text-align:center">
+            <div style="font-size:44px; color:var(--brand); margin-bottom:6px"><i class="fa-solid fa-user-lock"></i></div>
+            <h3 id="loginPromptTitle">Vui lòng đăng nhập</h3>
+            <p class="modal-desc">Bạn cần đăng nhập để xem chi tiết món và đặt món.
+                Chưa có tài khoản? Đăng ký miễn phí chỉ trong 1 phút.</p>
+            <div class="modal-actions" style="justify-content:center; flex-wrap:wrap">
+                <button type="button" class="btn btn-ghost" data-action="close">Để sau</button>
+                <a class="btn btn-outline" href="${pageUrl(`register.html?next=${next}`)}">Đăng ký</a>
+                <a class="btn btn-primary" href="${pageUrl(`login.html?next=${next}`)}">Đăng nhập</a>
+            </div>
+        </div>`;
+    document.body.appendChild(backdrop);
+    backdrop.querySelector('a.btn-primary').focus();
+
+    const close = () => {
+        backdrop.remove();
+        document.removeEventListener('keydown', onKey);
+    };
+    function onKey(event) { if (event.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    backdrop.addEventListener('click', (event) => {
+        if (event.target === backdrop || event.target.dataset.action === 'close') close();
+    });
+}
+
+// Bắt ở pha capture để chặn trước cả link chi tiết và nút "+" thêm vào giỏ
+document.addEventListener('click', (event) => {
+    if (Auth.isLoggedIn()) return;
+    const target = event.target.closest('.product-card a, .product-card .add-cart');
+    if (!target) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    // Đăng nhập xong thì mở luôn trang món vừa chọn
+    const link = new URL(target.closest('.product-card').querySelector('a[href]').href);
+    showLoginPrompt(link.pathname + link.search);
+}, true);
+
+window.showLoginPrompt = showLoginPrompt;

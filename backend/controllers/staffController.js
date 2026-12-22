@@ -29,6 +29,7 @@ exports.listOrders = async (req, res) => {
             paymentMethod: o.payment_method,
             paymentStatus: o.payment_status,
             itemCount: o.item_count,
+            lastHandler: o.last_handler || null,
             createdAt: o.created_at
         })),
         pagination: {
@@ -68,6 +69,12 @@ exports.advanceStatus = async (req, res) => {
     const next = Order.NEXT_STATUS[order.status];
     if (!next) {
         throw new HttpError(400, `Đơn hàng ở trạng thái "${Order.STATUS_LABEL[order.status]}" không thể xử lý tiếp`);
+    }
+
+    // Đơn thanh toán online (VNPay) phải được thanh toán xong mới được xác nhận
+    if (order.status === 'pending' && order.payment_method !== 'cod' && order.payment_status !== 'paid') {
+        throw new HttpError(402, `Đơn hàng ${order.order_code} chưa được thanh toán qua VNPay. `
+            + 'Chỉ xác nhận sau khi khách thanh toán thành công.');
     }
 
     const ok = await Order.changeStatus({

@@ -2,7 +2,7 @@
    Khung giao diện: hộp thoại xác nhận
    ========================================================= */
 
-function confirmDialog({ title, message, confirmText = 'Đồng ý', cancelText = 'Hủy', danger = false, requireReason = false, reasonLabel = 'Lý do' }) {
+function confirmDialog({ title, message, confirmText = 'Đồng ý', cancelText = 'Hủy', showCancel = true, danger = false, requireReason = false, reasonLabel = 'Lý do' }) {
     return new Promise((resolve) => {
         const backdrop = document.createElement('div');
         backdrop.className = 'modal-backdrop';
@@ -17,7 +17,7 @@ function confirmDialog({ title, message, confirmText = 'Đồng ý', cancelText 
                     <p class="form-error" id="dialogError"></p>
                 </div>` : ''}
                 <div class="modal-actions">
-                    <button type="button" class="btn btn-ghost" data-action="cancel">${escapeHtml(cancelText)}</button>
+                    ${showCancel ? `<button type="button" class="btn btn-ghost" data-action="cancel">${escapeHtml(cancelText)}</button>` : ''}
                     <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-action="ok">${escapeHtml(confirmText)}</button>
                 </div>
             </div>`;

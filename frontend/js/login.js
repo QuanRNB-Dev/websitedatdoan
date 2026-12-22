@@ -67,7 +67,8 @@ loginForm.addEventListener('submit', async function (event) {
         const role = result.data.user.role;
 
         let destination = pageUrl('index.html');
-        if (next && next.startsWith('/')) destination = next;
+        // Chỉ nhận đường dẫn nội bộ ("/..."), chặn "//site-khac.com" chuyển hướng ra ngoài
+        if (next && /^\/(?![\/\\])/.test(next)) destination = next;
         else if (role === 'admin') destination = pageUrl('admin/dashboard.html');
         else if (role === 'staff') destination = pageUrl('staff/orders.html');
 

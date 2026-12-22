@@ -20,13 +20,26 @@ async function openOrderModal(id) {
                 <span style="font-weight:700">${formatPrice(item.lineTotal)}</span>
             </div>`).join('');
 
-        const history = order.history.map((entry) => `
-            <p style="font-size:13.5px; margin-bottom:6px">
-                <span class="badge badge-${entry.status}">${escapeHtml(entry.statusLabel)}</span>
-                <span class="text-muted">${new Date(entry.createdAt).toLocaleString('vi-VN')}
-                ${entry.changedBy ? '· ' + escapeHtml(entry.changedBy) : ''}</span>
-                ${entry.note ? '<br />' + escapeHtml(entry.note) : ''}
-            </p>`).join('');
+        // Nhật ký xử lý: ai đổi trạng thái, lúc nào, ghi chú gì (chỉ ghi thêm, không sửa/xóa)
+        const roleLabels = { customer: 'Khách hàng', staff: 'Nhân viên', admin: 'Quản trị viên' };
+        const actor = (entry) => entry.changedById
+            ? `<strong>${escapeHtml(entry.changedBy || 'Tài khoản đã xóa')}</strong>
+               <span class="text-muted">#${entry.changedById} · ${escapeHtml(roleLabels[entry.changedByRole] || '')}</span>`
+            : '<span class="text-muted">Hệ thống</span>';
+        const history = `
+            <div class="table-wrap">
+              <table class="data-table" style="font-size:13.5px">
+                <thead><tr><th>Thời gian</th><th>Trạng thái</th><th>Người thực hiện</th><th>Ghi chú</th></tr></thead>
+                <tbody>${order.history.map((entry) => `
+                  <tr>
+                    <td class="nowrap">${new Date(entry.createdAt).toLocaleString('vi-VN')}</td>
+                    <td><span class="badge badge-${entry.status}">${escapeHtml(entry.statusLabel)}</span></td>
+                    <td>${actor(entry)}</td>
+                    <td>${entry.note ? escapeHtml(entry.note) : '<span class="text-muted">—</span>'}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>`;
 
         const methods = { cod: 'Khi nhận hàng (COD)', ewallet: 'ZaloPay', card: 'VNPay' };
         const paymentStatuses = { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán', failed: 'Thanh toán thất bại' };
@@ -62,7 +75,7 @@ async function openOrderModal(id) {
             ${order.payment && order.payment.transaction_ref
                 ? `<p class="text-muted" style="font-size:13.5px">Mã giao dịch: ${escapeHtml(order.payment.transaction_ref)}</p>` : ''}
 
-            <h4 style="font-size:15px; margin:16px 0 6px">Lịch sử trạng thái</h4>
+            <h4 style="font-size:15px; margin:16px 0 6px">Nhật ký xử lý đơn</h4>
             ${history}
 
             <div class="modal-actions">
@@ -77,13 +90,10 @@ async function openOrderModal(id) {
         if (advanceButton) {
             advanceButton.addEventListener('click', async () => {
                 setLoading(advanceButton, true, 'Đang xử lý...');
-                try {
-                    const response = await Api.patch(`/staff/orders/${order.id}/advance`, {});
-                    showToast(response.message, 'success');
+                if (await advanceOrder(order.id)) {
                     closeModal();
                     refresh();
-                } catch (error) {
-                    showToast(error.message, 'error');
+                } else {
                     setLoading(advanceButton, false);
                 }
             });

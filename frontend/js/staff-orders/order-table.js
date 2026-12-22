@@ -8,9 +8,31 @@ const NEXT_ACTION = {
     delivering: 'Bàn giao giao hàng'
 };
 
+// Chuyển đơn sang bước kế tiếp. Trả về true nếu thành công.
+// Đơn VNPay chưa thanh toán bị máy chủ chặn (mã 402): hiện bảng thông báo thay vì toast.
+async function advanceOrder(id) {
+    try {
+        const result = await Api.patch(`/staff/orders/${id}/advance`, {});
+        showToast(result.message, 'success');
+        return true;
+    } catch (error) {
+        if (error.status === 402) {
+            await confirmDialog({
+                title: 'Đơn hàng chưa thanh toán',
+                message: error.message,
+                confirmText: 'Đã hiểu',
+                showCancel: false
+            });
+        } else {
+            showToast(error.message, 'error');
+        }
+        return false;
+    }
+}
+
 async function loadOrders(page = 1) {
     currentPage = page;
-    tableBody.innerHTML = '<tr><td colspan="7" class="loading-text">Đang tải đơn hàng...</td></tr>';
+    tableBody.innerHTML = '<tr><td colspan="8" class="loading-text">Đang tải đơn hàng...</td></tr>';
 
     const params = new URLSearchParams({ page: String(page), limit: '15' });
     if (filterKeyword.value.trim()) params.set('q', filterKeyword.value.trim());
@@ -21,7 +43,7 @@ async function loadOrders(page = 1) {
         const result = await Api.get('/staff/orders?' + params.toString());
 
         if (!result.data.length) {
-            tableBody.innerHTML = '<tr><td colspan="7" class="empty-state">Không tìm thấy đơn hàng.</td></tr>';
+            tableBody.innerHTML = '<tr><td colspan="8" class="empty-state">Không tìm thấy đơn hàng.</td></tr>';
             pagination.innerHTML = '';
             return;
         }
@@ -45,6 +67,8 @@ async function loadOrders(page = 1) {
                   <span class="badge ${order.paymentStatus === 'paid' ? 'badge-paid' : 'badge-unpaid'}"
                         style="font-size:11.5px">${escapeHtml(paymentStatus[order.paymentStatus])}</span></td>
               <td><span class="badge badge-${order.status}">${escapeHtml(order.statusLabel)}</span></td>
+              <td style="font-size:13px">${order.lastHandler ? escapeHtml(order.lastHandler)
+                  : '<span class="text-muted">Chưa xử lý</span>'}</td>
               <td>
                 <div class="actions">
                   <button type="button" class="btn btn-ghost btn-sm" data-view="${order.id}">Xem</button>
@@ -60,7 +84,7 @@ async function loadOrders(page = 1) {
         bindRowActions();
         renderPagination(pagination, result.pagination, (next) => loadOrders(next));
     } catch (error) {
-        tableBody.innerHTML = `<tr><td colspan="7" class="empty-state">${escapeHtml(error.message)}</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="8" class="empty-state">${escapeHtml(error.message)}</td></tr>`;
     }
 }
 
@@ -72,14 +96,8 @@ function bindRowActions() {
     tableBody.querySelectorAll('button[data-advance]').forEach((button) => {
         button.addEventListener('click', async () => {
             setLoading(button, true, 'Đang xử lý...');
-            try {
-                const result = await Api.patch(`/staff/orders/${button.dataset.advance}/advance`, {});
-                showToast(result.message, 'success');
-                refresh();
-            } catch (error) {
-                showToast(error.message, 'error');
-                setLoading(button, false);
-            }
+            if (await advanceOrder(button.dataset.advance)) refresh();
+            else setLoading(button, false);
         });
     });
 
