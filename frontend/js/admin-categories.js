@@ -11,6 +11,7 @@ const errorEl = document.getElementById('categoryError');
 let editingId = null;
 let categories = [];
 
+// Tải danh sách danh mục và vẽ bảng.
 async function load() {
     tableBody.innerHTML = '<tr><td colspan="7" class="loading-text">Đang tải...</td></tr>';
     try {
@@ -69,6 +70,7 @@ async function load() {
     }
 }
 
+// Mở hộp thoại thêm/sửa danh mục.
 function openModal(category) {
     editingId = category ? category.id : null;
     modalTitle.textContent = category ? 'Sửa danh mục' : 'Thêm danh mục';
@@ -83,6 +85,7 @@ function openModal(category) {
     document.getElementById('categoryName').focus();
 }
 
+// Đóng hộp thoại danh mục.
 function closeModal() {
     modal.hidden = true;
     editingId = null;

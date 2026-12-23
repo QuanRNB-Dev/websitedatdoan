@@ -5,6 +5,7 @@
 const successContent = document.getElementById('successContent');
 const orderId = Number(new URLSearchParams(window.location.search).get('id'));
 
+// Vẽ thông tin đơn vừa đặt và khu vực thanh toán (nếu chưa trả tiền).
 function render(order, simulation = false) {
     const needsPayment = order.paymentMethod !== 'cod' && order.paymentStatus !== 'paid';
 
@@ -69,6 +70,7 @@ function render(order, simulation = false) {
     if (needsPayment) bindPayment(order, simulation);
 }
 
+// Gắn sự kiện nút thanh toán VNPAY và giả lập.
 function bindPayment(order, simulation) {
     document.getElementById('vnpayButton').addEventListener('click', async (e) => {
         const button = e.currentTarget;
@@ -83,6 +85,7 @@ function bindPayment(order, simulation) {
     });
 
     if (!simulation) return;
+    // Gửi kết quả thanh toán giả lập rồi tải lại đơn.
     async function simulate(outcome, button) {
         setLoading(button, true, 'Đang xử lý...');
         try {
@@ -102,6 +105,7 @@ const vnpayResult = new URLSearchParams(window.location.search).get('vnpay');
 if (vnpayResult === 'success') showToast('Thanh toán VNPay thành công', 'success');
 if (vnpayResult === 'fail') showToast('Thanh toán VNPay không thành công. Vui lòng thử lại.', 'error');
 
+// Tải đơn theo id trên URL.
 async function load() {
     if (!Number.isInteger(orderId) || orderId <= 0) {
         successContent.innerHTML = `<div class="card"><div class="empty-state">

@@ -8,10 +8,12 @@ const filterStatus = document.getElementById('filterStatus');
 const filterFrom = document.getElementById('filterFrom');
 const filterTo = document.getElementById('filterTo');
 
+// Tạo nhãn trạng thái đơn.
 function statusBadge(status, label) {
     return `<span class="badge badge-${status}">${escapeHtml(label)}</span>`;
 }
 
+// Tạo nhãn phương thức và trạng thái thanh toán.
 function paymentLabel(method, status) {
     const methods = { cod: 'Khi nhận hàng', ewallet: 'ZaloPay', card: 'VNPay' };
     const statuses = { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán', failed: 'Thanh toán lỗi' };
@@ -20,6 +22,7 @@ function paymentLabel(method, status) {
             <span class="badge ${badgeClass}">${escapeHtml(statuses[status] || status)}</span>`;
 }
 
+// Vẽ danh sách đơn hàng.
 function renderOrders(orders) {
     if (!orders.length) {
         orderList.innerHTML = `
@@ -55,6 +58,7 @@ function renderOrders(orders) {
         </div>`).join('');
 }
 
+// Tải đơn hàng của tôi theo trang.
 async function load(page = 1) {
     orderList.innerHTML = '<p class="loading-text">Đang tải đơn hàng...</p>';
 

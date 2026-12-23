@@ -20,6 +20,7 @@ if (!['sample', 'real'].includes(mode)) {
 const SEED_DIR = path.join(__dirname, '../../database/seed', mode);
 const isSample = mode === 'sample' ? 1 : 0;
 
+// Đọc file JSON trong thư mục seed; không có file thì dùng giá trị mặc định.
 function readJson(fileName, fallback) {
     const file = path.join(SEED_DIR, fileName);
     if (!fs.existsSync(file)) return fallback;
@@ -31,6 +32,7 @@ function readJson(fileName, fallback) {
     }
 }
 
+// Xóa dữ liệu cũ cùng loại trước khi nạp lại.
 async function clearPrevious(conn) {
     // Xóa dữ liệu cùng loại (mẫu hoặc thật) để nạp lại từ đầu.
     // Không xóa đơn hàng và người dùng đang có để tránh mất dữ liệu thật.
@@ -49,6 +51,7 @@ async function clearPrevious(conn) {
     }
 }
 
+// Nạp danh mục, trả về bảng slug -> id.
 async function seedCategories(conn, categories) {
     const map = new Map();
     for (const [index, c] of categories.entries()) {
@@ -61,6 +64,7 @@ async function seedCategories(conn, categories) {
     return map;
 }
 
+// Nạp món ăn và gắn vào danh mục.
 async function seedProducts(conn, products, categoryMap) {
     let count = 0;
     for (const p of products) {
@@ -89,6 +93,7 @@ async function seedProducts(conn, products, categoryMap) {
     return count;
 }
 
+// Nạp mã giảm giá.
 async function seedPromotions(conn, promotions) {
     for (const promo of promotions) {
         await conn.query(
@@ -106,6 +111,7 @@ async function seedPromotions(conn, promotions) {
     return promotions.length;
 }
 
+// Nạp tài khoản người dùng (bỏ qua nếu đã có).
 async function seedUsers(conn, users) {
     let created = 0;
     for (const u of users) {
@@ -120,6 +126,7 @@ async function seedUsers(conn, users) {
     return created;
 }
 
+// Nạp thông tin cửa hàng.
 async function seedStore(conn, store) {
     if (!store || !store.name) return false;
     await conn.query(
@@ -133,6 +140,7 @@ async function seedStore(conn, store) {
     return true;
 }
 
+// Đọc các file JSON rồi nạp lần lượt vào CSDL.
 async function main() {
     if (!fs.existsSync(SEED_DIR)) {
         console.error(`Không tìm thấy thư mục dữ liệu: ${SEED_DIR}`);

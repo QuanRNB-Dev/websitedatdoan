@@ -4,6 +4,7 @@
 
 const profileForm = document.getElementById('profileForm');
 
+// Tải thông tin cá nhân và điền vào form hồ sơ.
 async function loadProfile() {
     try {
         const result = await Api.get('/auth/me', { auth: true });

@@ -1,3 +1,6 @@
+/**
+ * Truy vấn bảng nguyên liệu và định lượng (công thức) của từng món.
+ */
 const db = require('../config/db');
 const HttpError = require('../utils/httpError');
 
@@ -7,16 +10,19 @@ async function list() {
     return rows;
 }
 
+// Kiểm tra tên nguyên liệu đã có chưa.
 async function nameExists(name) {
     const [rows] = await db.query('SELECT id FROM ingredients WHERE name = ? LIMIT 1', [name]);
     return rows.length > 0;
 }
 
+// Thêm nguyên liệu, trả về id.
 async function create({ name, unit }) {
     const [result] = await db.query('INSERT INTO ingredients (name, unit) VALUES (?, ?)', [name, unit]);
     return result.insertId;
 }
 
+// Đếm số nguyên liệu có trong danh sách id (kiểm tra id hợp lệ).
 async function countByIds(ids) {
     if (!ids.length) return 0;
     const [[{ total }]] = await db.query('SELECT COUNT(*) AS total FROM ingredients WHERE id IN (?)', [ids]);

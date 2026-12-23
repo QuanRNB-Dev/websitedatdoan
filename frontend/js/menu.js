@@ -28,6 +28,7 @@ function readStateFromUrl() {
     };
 }
 
+// Ghi bộ lọc hiện tại lên URL (giữ được khi tải lại trang).
 function writeStateToUrl(state, replace = false) {
     const params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
@@ -42,6 +43,7 @@ function writeStateToUrl(state, replace = false) {
     else window.history.pushState(state, '', url);
 }
 
+// Điền bộ lọc vào form.
 function applyStateToForm(state) {
     filterKeyword.value = state.q;
     filterCategory.value = state.category;
@@ -50,6 +52,7 @@ function applyStateToForm(state) {
     filterOnSale.checked = state.onSale;
 }
 
+// Tải danh mục vào ô lọc.
 async function loadCategories(selected) {
     try {
         const result = await Api.get('/categories');
@@ -63,6 +66,7 @@ async function loadCategories(selected) {
     }
 }
 
+// Tải danh sách món theo bộ lọc và vẽ thẻ món.
 async function loadProducts(state) {
     productList.innerHTML = '<p class="loading-text">Đang tải thực đơn...</p>';
     pagination.innerHTML = '';

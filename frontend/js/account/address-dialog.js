@@ -2,6 +2,7 @@
    Trang tài khoản: hộp thoại thêm / sửa địa chỉ
    ========================================================= */
 
+// Mở hộp thoại thêm/sửa địa chỉ (có address là sửa, không có là thêm).
 function openAddressDialog(address) {
     const isEdit = !!address;
     const backdrop = document.createElement('div');

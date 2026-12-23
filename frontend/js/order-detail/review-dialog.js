@@ -2,6 +2,7 @@
    Chi tiết đơn hàng: hộp thoại đánh giá món
    ========================================================= */
 
+// Mở hộp thoại chấm sao và viết nhận xét cho một món.
 function openReviewDialog(productId, productName, orderIdValue) {
     const backdrop = document.createElement('div');
     backdrop.className = 'modal-backdrop';

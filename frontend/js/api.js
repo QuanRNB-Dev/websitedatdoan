@@ -11,6 +11,7 @@ const USER_KEY = 'mcd_user';
    Tính thư mục ".../pages/" từ địa chỉ trang hiện tại, để link chạy được
    dù mở qua server (/pages/...), Live Server (/frontend/pages/...)
    hay đang ở trang con (pages/admin/, pages/staff/). */
+// Tính đường dẫn gốc của thư mục pages/ để tạo link giữa các trang.
 const PAGES_ROOT = (() => {
     const path = window.location.pathname;
     const index = path.lastIndexOf('/pages/');
@@ -34,10 +35,12 @@ const Auth = {
         store.setItem(USER_KEY, JSON.stringify(user));
     },
 
+    // Lấy token đăng nhập đã lưu.
     getToken() {
         return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
     },
 
+    // Lấy thông tin người dùng đã lưu.
     getUser() {
         const raw = localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY);
         try {
@@ -47,10 +50,12 @@ const Auth = {
         }
     },
 
+    // Kiểm tra đã đăng nhập chưa.
     isLoggedIn() {
         return !!this.getToken();
     },
 
+    // Xóa token và thông tin người dùng (đăng xuất).
     clear() {
         [localStorage, sessionStorage].forEach((store) => {
             store.removeItem(TOKEN_KEY);

@@ -1,3 +1,6 @@
+/**
+ * Xử lý API giỏ hàng: xem, thêm, sửa, xóa món, gộp giỏ tạm và áp dụng mã giảm giá; tính tổng tiền.
+ */
 const Cart = require('../models/cartModel');
 const Product = require('../models/productModel');
 const Store = require('../models/storeModel');
@@ -42,6 +45,7 @@ function toLine(item) {
     };
 }
 
+// Lấy các dòng giỏ hàng của người dùng đã tính sẵn đơn giá.
 async function getLines(userId) {
     const items = await Cart.getItems(userId);
     return items.map(toLine);
@@ -92,13 +96,13 @@ async function buildCart(userId, promotionCode) {
     };
 }
 
-// GET /api/cart
+// GET /api/cart - xem giỏ hàng
 exports.get = async (req, res) => {
     const cart = await buildCart(req.user.id, req.query.code);
     res.json({ success: true, data: cart });
 };
 
-// POST /api/cart/items  { productId, quantity, options }
+// POST /api/cart/items  { productId, quantity, options } - thêm món vào giỏ
 exports.addItem = async (req, res) => {
     const productId = Number(req.body.productId);
     const quantity = req.body.quantity == null ? 1 : parseQuantity(req.body.quantity);
@@ -125,7 +129,7 @@ exports.addItem = async (req, res) => {
     res.json({ success: true, message: 'Thêm món ăn vào giỏ hàng thành công', data: cart });
 };
 
-// PUT /api/cart/items/:productId?options=<optionsKey>  { quantity }
+// PUT /api/cart/items/:productId?options=<optionsKey>  { quantity } - đổi số lượng
 exports.updateItem = async (req, res) => {
     const productId = Number(req.params.productId);
     const quantity = parseQuantity(req.body.quantity);
@@ -141,7 +145,7 @@ exports.updateItem = async (req, res) => {
     res.json({ success: true, message: 'Đã cập nhật giỏ hàng', data: cart });
 };
 
-// DELETE /api/cart/items/:productId?options=<optionsKey>
+// DELETE /api/cart/items/:productId?options=<optionsKey> - xóa một dòng
 exports.removeItem = async (req, res) => {
     const productId = Number(req.params.productId);
     if (!Number.isInteger(productId) || productId <= 0) throw new HttpError(400, 'Món ăn không hợp lệ');
@@ -151,7 +155,7 @@ exports.removeItem = async (req, res) => {
     res.json({ success: true, message: 'Đã xóa món ăn khỏi giỏ hàng', data: cart });
 };
 
-// DELETE /api/cart
+// DELETE /api/cart - xóa cả giỏ
 exports.clear = async (req, res) => {
     await Cart.clear(req.user.id);
     const cart = await buildCart(req.user.id);

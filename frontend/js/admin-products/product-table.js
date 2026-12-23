@@ -2,6 +2,7 @@
    Quản lý thực đơn: bảng danh sách món
    ========================================================= */
 
+// Tải danh sách món theo trang và vẽ bảng.
 async function loadProducts(page = 1) {
     currentPage = page;
     tableBody.innerHTML = '<tr><td colspan="6" class="loading-text">Đang tải...</td></tr>';
@@ -58,6 +59,7 @@ async function loadProducts(page = 1) {
     }
 }
 
+// Gắn sự kiện sửa, ẩn/hiện, định lượng, xóa cho từng dòng.
 function bindRowActions(products) {
     tableBody.querySelectorAll('button[data-edit]').forEach((button) => {
         button.addEventListener('click', () => {

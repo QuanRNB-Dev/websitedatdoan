@@ -1,3 +1,6 @@
+/**
+ * Truy vấn đơn hàng: tạo đơn, món trong đơn, lịch sử trạng thái, thanh toán, thống kê.
+ */
 const db = require('../config/db');
 const { normalizeOptions } = require('../config/productOptions');
 
@@ -19,6 +22,7 @@ const STATUS_LABEL = {
 // Chỉ hủy được khi đơn chưa rời khỏi hai trạng thái đầu
 const CANCELLABLE = ['pending', 'preparing'];
 
+// Sinh mã đơn hàng dạng DH + yyMMdd + 5 số ngẫu nhiên.
 function generateOrderCode() {
     const now = new Date();
     const datePart = [
@@ -149,6 +153,7 @@ async function createOrder({ userId, receiver, items, deliveryFee, promotion, pa
     }
 }
 
+// Lấy đơn theo id kèm thông tin khách.
 async function findById(orderId) {
     const [rows] = await db.query(
         `SELECT o.*, u.full_name AS customer_name, u.email AS customer_email, u.phone AS customer_phone,
@@ -160,11 +165,13 @@ async function findById(orderId) {
     return rows[0] || null;
 }
 
+// Tìm đơn theo mã đơn.
 async function findByCode(orderCode) {
     const [rows] = await db.query('SELECT * FROM orders WHERE order_code = ? LIMIT 1', [orderCode]);
     return rows[0] || null;
 }
 
+// Lấy các món trong đơn.
 async function getItems(orderId) {
     const [rows] = await db.query(
         `SELECT product_id, product_name, product_image, options_text, unit_price, quantity, line_total
@@ -172,6 +179,7 @@ async function getItems(orderId) {
     return rows;
 }
 
+// Lấy lịch sử đổi trạng thái của đơn (kèm người đổi).
 async function getHistory(orderId) {
     const [rows] = await db.query(
         `SELECT h.status, h.note, h.created_at, h.changed_by AS changed_by_id,
@@ -182,6 +190,7 @@ async function getHistory(orderId) {
     return rows;
 }
 
+// Lấy lần thanh toán mới nhất của đơn.
 async function getPayment(orderId) {
     const [rows] = await db.query(
         'SELECT method, amount, status, transaction_ref, created_at FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1',
@@ -276,6 +285,7 @@ async function changeStatus({ orderId, fromStatus, toStatus, userId, note }) {
     }
 }
 
+// Đánh dấu đơn đã thanh toán (trong một giao dịch).
 async function markPaid(orderId, transactionRef) {
     const conn = await db.getConnection();
     try {
@@ -293,6 +303,7 @@ async function markPaid(orderId, transactionRef) {
     }
 }
 
+// Đánh dấu thanh toán thất bại.
 async function markPaymentFailed(orderId) {
     await db.query("UPDATE orders SET payment_status = 'failed' WHERE id = ?", [orderId]);
     await db.query("UPDATE payments SET status = 'failed' WHERE order_id = ? AND status = 'pending'", [orderId]);
@@ -329,6 +340,7 @@ async function getStatistics({ fromDate, toDate } = {}) {
     return { totals, byDay, topProducts };
 }
 
+// Đếm số đơn theo trạng thái trong khoảng thời gian.
 async function countByStatus({ fromDate, toDate } = {}) {
     const where = [];
     const params = [];

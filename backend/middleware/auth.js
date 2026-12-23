@@ -1,3 +1,6 @@
+/**
+ * Middleware xác thực: đọc token JWT trong header Authorization và kiểm tra quyền (vai trò) người dùng.
+ */
 const { verify } = require('../utils/jwt');
 const HttpError = require('../utils/httpError');
 

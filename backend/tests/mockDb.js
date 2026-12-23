@@ -17,11 +17,13 @@ const tables = {
 };
 let autoId = { users: 1, categories: 1, products: 1, orders: 1, order_items: 1, carts: 1, cart_items: 1, reviews: 1, promotions: 1 };
 
+// Xóa sạch dữ liệu giả giữa các bài test.
 function reset() {
     Object.keys(tables).forEach((t) => { tables[t] = []; });
     Object.keys(autoId).forEach((t) => { autoId[t] = 1; });
 }
 
+// Thêm một dòng vào bảng giả.
 function insert(table, row) {
     const id = autoId[table]++;
     const record = { id, created_at: new Date().toISOString(), ...row };
@@ -29,8 +31,10 @@ function insert(table, row) {
     return record;
 }
 
+// Chuẩn hóa câu SQL (gộp khoảng trắng, chữ thường) để so khớp.
 const norm = (sql) => sql.replace(/\s+/g, ' ').trim().toLowerCase();
 
+// Giả lập db.query: nhận diện câu SQL và trả dữ liệu từ bảng trong bộ nhớ.
 async function query(sql, params = []) {
     const q = norm(sql);
 

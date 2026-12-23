@@ -11,6 +11,7 @@ const modalTitle = document.getElementById('promotionModalTitle');
 let promotions = [];
 let editingId = null;
 
+// Tạo nhãn mức giảm (phần trăm, số tiền, miễn phí giao).
 function discountLabel(promotion) {
     if (promotion.discount_type === 'freeship') {
         const cap = promotion.max_discount != null ? ` (tối đa ${formatPrice(promotion.max_discount)})` : '';
@@ -23,6 +24,7 @@ function discountLabel(promotion) {
     return formatPrice(promotion.discount_value);
 }
 
+// Tải danh sách mã giảm giá và vẽ bảng.
 async function load() {
     tableBody.innerHTML = '<tr><td colspan="8" class="loading-text">Đang tải...</td></tr>';
     try {
@@ -153,6 +155,7 @@ function syncValueField() {
 }
 document.getElementById('promoType').addEventListener('change', syncValueField);
 
+// Đóng hộp thoại mã giảm giá.
 function closeModal() {
     modal.hidden = true;
     editingId = null;

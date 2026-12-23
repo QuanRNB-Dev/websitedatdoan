@@ -23,6 +23,7 @@ function renderSummary() {
           <div class="summary-total"><span>Tổng thanh toán</span><span>${formatPrice(cartData.total)}</span></div>`;
 }
 
+// Tải lại giỏ và cập nhật phần tóm tắt tiền của đơn.
 async function refreshSummary() {
     try {
         cartData = await Cart.get(promotionCode || undefined);

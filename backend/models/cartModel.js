@@ -1,3 +1,6 @@
+/**
+ * Truy vấn bảng carts và cart_items: giỏ hàng lưu trong CSDL của người dùng.
+ */
 const db = require('../config/db');
 
 // Số lượng tối đa cho mỗi dòng món trong giỏ (theo US-0303)
@@ -28,6 +31,7 @@ async function getItems(userId, conn = db) {
     return rows;
 }
 
+// Lấy số lượng hiện có của một dòng (món + tùy chọn) trong giỏ.
 async function getLineQuantity(cartId, productId, optionsKey) {
     const [rows] = await db.query(
         'SELECT quantity FROM cart_items WHERE cart_id = ? AND product_id = ? AND options_key = ? LIMIT 1',
@@ -66,6 +70,7 @@ async function setQuantity(userId, productId, quantity, optionsKey = '') {
     return result.affectedRows > 0;
 }
 
+// Xóa một dòng khỏi giỏ.
 async function removeItem(userId, productId, optionsKey = '') {
     const cartId = await getOrCreateCartId(userId);
     const [result] = await db.query(
@@ -74,6 +79,7 @@ async function removeItem(userId, productId, optionsKey = '') {
     return result.affectedRows > 0;
 }
 
+// Xóa toàn bộ món trong giỏ.
 async function clear(userId, conn = db) {
     const cartId = await getOrCreateCartId(userId, conn);
     await conn.query('DELETE FROM cart_items WHERE cart_id = ?', [cartId]);

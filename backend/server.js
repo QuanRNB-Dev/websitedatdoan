@@ -1,3 +1,6 @@
+/**
+ * Điểm khởi động máy chủ Express: nạp middleware, phục vụ giao diện tĩnh (frontend), gắn các nhóm API và xử lý lỗi chung.
+ */
 const path = require('path');
 const express = require('express');
 
@@ -41,6 +44,7 @@ app.get('/', (req, res) => res.redirect('/pages/index.html'));
 app.use(notFound);
 app.use(errorHandler);
 
+// Kiểm tra kết nối MySQL rồi mới mở cổng lắng nghe; lỗi kết nối thì dừng chương trình.
 async function start() {
     try {
         await db.testConnection();

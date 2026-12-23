@@ -2,6 +2,7 @@
    Trang giỏ hàng: hiển thị giỏ hàng
    ========================================================= */
 
+// Hiển thị thông báo giỏ hàng trống.
 function renderEmpty() {
     cartSubtitle.textContent = '';
     cartContent.innerHTML = `
@@ -14,6 +15,7 @@ function renderEmpty() {
         </div>`;
 }
 
+// Vẽ bảng món trong giỏ và phần tổng tiền.
 function renderCart(cart) {
     if (!cart.items.length) {
         renderEmpty();

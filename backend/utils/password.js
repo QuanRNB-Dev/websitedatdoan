@@ -1,3 +1,6 @@
+/**
+ * Băm và kiểm tra mật khẩu bằng thuật toán scrypt.
+ */
 const crypto = require('crypto');
 
 // Băm mật khẩu bằng scrypt của Node (không cần cài thêm thư viện ngoài).
@@ -8,6 +11,7 @@ function hashPassword(plain) {
     return `scrypt$${salt.toString('hex')}$${hash.toString('hex')}`;
 }
 
+// So khớp mật khẩu người dùng nhập với chuỗi băm đã lưu (so sánh an toàn thời gian).
 function verifyPassword(plain, stored) {
     const parts = String(stored).split('$');
     if (parts.length !== 3 || parts[0] !== 'scrypt') return false;

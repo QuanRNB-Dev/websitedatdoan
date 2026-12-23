@@ -9,6 +9,7 @@ const toggleButton = document.getElementById('toggleStoreButton');
 
 let isOpen = true;
 
+// Tải thông tin cửa hàng và điền vào form.
 async function load() {
     try {
         const result = await Api.get('/admin/store');
@@ -37,6 +38,7 @@ async function load() {
     }
 }
 
+// Cập nhật dòng trạng thái mở/đóng cửa và nút chuyển.
 function updateStatusUi() {
     statusText.innerHTML = isOpen
         ? '<span class="badge badge-completed">Đang mở cửa</span> Cửa hàng đang nhận đơn hàng mới.'

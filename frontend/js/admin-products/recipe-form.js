@@ -13,13 +13,16 @@ const newIngredientUnit = document.getElementById('newIngredientUnit');
 let ingredientList = [];
 let recipeProductId = null;
 
+// Tạo các thẻ <option> nguyên liệu cho ô chọn.
 function ingredientOptions(selectedId) {
     return '<option value="">-- Chọn nguyên liệu --</option>' + ingredientList.map((i) =>
         `<option value="${i.id}" ${i.id === Number(selectedId) ? 'selected' : ''}>${escapeHtml(i.name)}</option>`).join('');
 }
 
+// Lấy đơn vị tính của nguyên liệu theo id.
 const unitOf = (id) => (ingredientList.find((i) => i.id === Number(id)) || {}).unit || '';
 
+// Thêm một dòng nguyên liệu vào bảng định lượng.
 function addRecipeRow(item = {}) {
     const row = document.createElement('tr');
     row.innerHTML = `
@@ -37,6 +40,7 @@ function addRecipeRow(item = {}) {
     recipeBody.appendChild(row);
 }
 
+// Mở hộp thoại định lượng của món và tải dữ liệu.
 async function openRecipe(product) {
     recipeProductId = product.id;
     recipeTitle.textContent = `Định lượng: ${product.name}`;
@@ -59,6 +63,7 @@ async function openRecipe(product) {
     }
 }
 
+// Đóng hộp thoại định lượng.
 function closeRecipe() {
     recipeModal.hidden = true;
     recipeProductId = null;

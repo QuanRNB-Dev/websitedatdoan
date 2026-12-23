@@ -1,3 +1,6 @@
+/**
+ * Đọc file .env và gom các biến cấu hình (cổng, CSDL, JWT, VNPAY...) thành một đối tượng dùng chung.
+ */
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 

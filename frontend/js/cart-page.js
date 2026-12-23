@@ -11,6 +11,7 @@ const cartSubtitle = document.getElementById('cartSubtitle');
 
 let promotionCode = sessionStorage.getItem('mcd_promo') || '';
 
+// Tải giỏ hàng và danh sách mã giảm giá rồi hiển thị.
 async function loadCart() {
     try {
         const [cart] = await Promise.all([Cart.get(promotionCode || undefined), loadVouchers()]);

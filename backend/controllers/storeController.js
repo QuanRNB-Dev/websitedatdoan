@@ -1,3 +1,6 @@
+/**
+ * Xử lý API thông tin cửa hàng công khai.
+ */
 const Store = require('../models/storeModel');
 
 // GET /api/store  - thông tin công khai của cửa hàng

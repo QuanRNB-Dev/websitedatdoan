@@ -1,5 +1,9 @@
+/**
+ * Middleware xử lý đường dẫn không tồn tại (404) và trả lỗi về dạng JSON thống nhất.
+ */
 const { NODE_ENV } = require('../config/env');
 
+// Trả lỗi 404 khi không có route nào khớp.
 function notFound(req, res) {
     res.status(404).json({ success: false, message: 'Không tìm thấy đường dẫn yêu cầu' });
 }

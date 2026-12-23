@@ -2,6 +2,7 @@
    Khung giao diện: thông tin cửa hàng ở chân trang
    ========================================================= */
 
+// Tải thông tin cửa hàng và hiển thị ở footer.
 async function renderStoreInfo() {
     const addressEl = document.getElementById('footerAddress');
     if (!addressEl) return;
@@ -32,6 +33,7 @@ async function renderStoreInfo() {
     }
 }
 
+// Hiện dải thông báo khi cửa hàng tạm đóng.
 function showStoreClosedBanner() {
     if (document.querySelector('.store-closed-banner')) return;
     const banner = document.createElement('div');

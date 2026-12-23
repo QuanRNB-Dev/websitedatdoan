@@ -90,6 +90,7 @@ const OPTIONS_BY_CATEGORY = {
 
 const MAX_KEY_LENGTH = 100;
 
+// Lấy danh sách nhóm tùy chọn áp dụng cho một danh mục.
 function groupsFor(categorySlug) {
     return (OPTIONS_BY_CATEGORY[categorySlug] || []).map((id) => ({ id, ...GROUPS[id] }));
 }

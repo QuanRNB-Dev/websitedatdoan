@@ -13,8 +13,10 @@ async function confirmRemove(productId, optionsKey, name) {
     if (confirmed) await updateQuantity(productId, optionsKey, 0);
 }
 
+// Gắn sự kiện tăng/giảm/xóa món và áp mã trên trang giỏ hàng.
 function bindCartEvents(cart, maxQuantity) {
     const tbody = document.getElementById('cartTableBody');
+    // Tìm món trong giỏ ứng với dòng bảng.
     const findItem = (row) => cart.items.find((i) => i.productId === Number(row.dataset.id)
         && (i.optionsKey || '') === row.dataset.key);
 
@@ -97,6 +99,7 @@ function bindCartEvents(cart, maxQuantity) {
         window.location.href = pageUrl('checkout.html');
     });
 
+    // Áp dụng mã giảm giá và tải lại giỏ.
     async function applyCode(code) {
         const errorEl = document.getElementById('promoError');
         if (errorEl) errorEl.textContent = '';
@@ -148,6 +151,7 @@ function bindCartEvents(cart, maxQuantity) {
     }
 }
 
+// Đổi số lượng một món (0 là xóa) rồi tải lại giỏ.
 async function updateQuantity(productId, optionsKey, quantity) {
     try {
         await Cart.setQuantity(productId, quantity, optionsKey);

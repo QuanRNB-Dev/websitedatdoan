@@ -9,6 +9,7 @@ const errorEl = document.getElementById('productError');
 
 let editingId = null;
 
+// Mở hộp thoại thêm/sửa món ăn.
 function openModal(product) {
     editingId = product ? product.id : null;
     modalTitle.textContent = product ? 'Sửa món ăn' : 'Thêm món ăn';
@@ -32,6 +33,7 @@ function openModal(product) {
     document.getElementById('productName').focus();
 }
 
+// Đóng hộp thoại món ăn.
 function closeModal() {
     modal.hidden = true;
     editingId = null;

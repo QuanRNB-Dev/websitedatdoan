@@ -10,6 +10,7 @@ const PAYMENT_OPTIONS = [
       desc: 'Thanh toán qua cổng VNPay (thẻ ATM, thẻ quốc tế, QR) sau khi đặt hàng.' }
 ];
 
+// Vẽ trang đặt hàng: chọn địa chỉ, phương thức thanh toán, tóm tắt đơn.
 function renderPage() {
     const addressOptions = addresses.map((a) => `
         <label class="checkbox-row" style="align-items:flex-start; padding:13px; border:2px solid var(--line);
@@ -93,6 +94,7 @@ function renderPage() {
     bindEvents();
 }
 
+// Gắn sự kiện chọn địa chỉ, thanh toán và nút đặt hàng.
 function bindEvents() {
     const savedAddresses = document.getElementById('savedAddresses');
     const newFields = document.getElementById('newAddressFields');

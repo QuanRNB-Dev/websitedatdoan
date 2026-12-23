@@ -2,6 +2,7 @@
    Khung giao diện: ô tìm kiếm trên header
    ========================================================= */
 
+// Gắn ô tìm kiếm trên header: chuyển sang trang thực đơn với từ khóa.
 function bindHeaderSearch() {
     const form = document.getElementById('headerSearchForm');
     const input = document.getElementById('headerSearch');

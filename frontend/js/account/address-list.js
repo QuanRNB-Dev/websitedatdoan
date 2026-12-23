@@ -4,6 +4,7 @@
 
 const addressList = document.getElementById('addressList');
 
+// Tải và hiển thị sổ địa chỉ của người dùng.
 async function loadAddresses() {
     try {
         const result = await Api.get('/account/addresses');

@@ -2,6 +2,7 @@
    Khung giao diện: hộp thoại xác nhận
    ========================================================= */
 
+// Hiện hộp thoại xác nhận, trả về Promise với lựa chọn của người dùng.
 function confirmDialog({ title, message, confirmText = 'Đồng ý', cancelText = 'Hủy', showCancel = true, danger = false, requireReason = false, reasonLabel = 'Lý do' }) {
     return new Promise((resolve) => {
         const backdrop = document.createElement('div');
@@ -26,12 +27,14 @@ function confirmDialog({ title, message, confirmText = 'Đồng ý', cancelText 
         const reasonInput = backdrop.querySelector('#dialogReason');
         if (reasonInput) reasonInput.focus();
 
+        // Đóng hộp thoại và trả kết quả.
         const close = (value) => {
             backdrop.remove();
             document.removeEventListener('keydown', onKey);
             resolve(value);
         };
 
+        // Nhấn Esc để đóng.
         function onKey(event) {
             if (event.key === 'Escape') close(null);
         }

@@ -1,3 +1,6 @@
+/**
+ * Xử lý API thanh toán: tạo link VNPAY, nhận kết quả (IPN/return), thanh toán giả lập, xem trạng thái thanh toán.
+ */
 const crypto = require('crypto');
 const Order = require('../models/orderModel');
 const HttpError = require('../utils/httpError');
@@ -15,7 +18,7 @@ exports.options = (req, res) => {
     res.json({ success: true, data: { simulation: PAYMENT_SIMULATION } });
 };
 
-// POST /api/payments/:orderId/simulate
+// POST /api/payments/:orderId/simulate - giả lập thanh toán thành công/thất bại (môi trường thử)
 exports.simulate = async (req, res) => {
     if (!PAYMENT_SIMULATION) throw new HttpError(403, 'Chức năng giả lập thanh toán đang tắt');
     const order = await Order.findById(Number(req.params.orderId));
@@ -50,7 +53,7 @@ exports.simulate = async (req, res) => {
     });
 };
 
-// GET /api/payments/:orderId
+// GET /api/payments/:orderId - trạng thái thanh toán của đơn
 exports.get = async (req, res) => {
     const order = await Order.findById(Number(req.params.orderId));
     if (!order) throw new HttpError(404, 'Không tìm thấy đơn hàng');

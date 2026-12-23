@@ -2,6 +2,7 @@
    Trang đặt hàng: kiểm tra thông tin và gửi đơn
    ========================================================= */
 
+// Kiểm tra thông tin rồi gửi yêu cầu đặt hàng, xong chuyển sang trang đặt hàng thành công.
 async function placeOrder(event) {
     const button = event.currentTarget;
     const errorEl = document.getElementById('checkoutError');
@@ -57,6 +58,7 @@ async function placeOrder(event) {
     }
 }
 
+// Hiện lỗi và đưa con trỏ tới ô nhập bị sai.
 function showFieldError(message, fieldId) {
     const errorEl = document.getElementById('checkoutError');
     if (errorEl) errorEl.textContent = message;

@@ -1,3 +1,6 @@
+/**
+ * Tiện ích cổng thanh toán VNPAY: tạo URL thanh toán có chữ ký và kiểm tra chữ ký kết quả trả về.
+ */
 const crypto = require('crypto');
 const { VNPAY } = require('../config/env');
 
@@ -8,6 +11,7 @@ function encode(params) {
         .join('&');
 }
 
+// Ký chuỗi tham số bằng HMAC-SHA512 với khóa bí mật VNPAY.
 function sign(params, secret = VNPAY.hashSecret) {
     return crypto.createHmac('sha512', secret).update(Buffer.from(encode(params), 'utf-8')).digest('hex');
 }
@@ -17,6 +21,7 @@ function vnDate(date = new Date()) {
     return new Date(date.getTime() + 7 * 3600e3).toISOString().replace(/\D/g, '').slice(0, 14);
 }
 
+// Tạo đường dẫn chuyển khách sang trang thanh toán VNPAY.
 function buildPaymentUrl({ txnRef, amount, orderInfo, ipAddr }) {
     const params = {
         vnp_Version: '2.1.0',

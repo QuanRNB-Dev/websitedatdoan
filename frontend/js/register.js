@@ -38,6 +38,7 @@ toggleButtons.forEach(function (button) {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^(0|\+84)\d{9}$/;
 
+// Kiểm tra form đăng ký; trả về ô lỗi và thông báo, hợp lệ thì trả null.
 function validate() {
     if (fullname.value.trim().length < 2) {
         return { field: fullname, message: 'Vui lòng nhập họ và tên (ít nhất 2 ký tự)!' };

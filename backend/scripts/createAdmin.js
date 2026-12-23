@@ -11,6 +11,7 @@ const db = require('../config/db');
 const { hashPassword } = require('../utils/password');
 const { isEmail, isPhone, normalizePhone, normalizeEmail, passwordError } = require('../utils/validators');
 
+// Kiểm tra thông tin, tạo mới hoặc nâng quyền tài khoản thành admin.
 async function main() {
     const name = process.env.ADMIN_NAME;
     const email = process.env.ADMIN_EMAIL;

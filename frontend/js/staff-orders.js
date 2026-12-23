@@ -17,6 +17,7 @@ const refreshButton = document.getElementById('refreshButton');
 
 let currentPage = 1;
 
+// Tải lại thống kê và bảng đơn hàng.
 function refresh() {
     loadSummary();
     loadOrders(currentPage);

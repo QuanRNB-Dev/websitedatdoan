@@ -51,6 +51,7 @@ function splitStatements(sql) {
     return statements;
 }
 
+// Đọc file schema, tách câu lệnh và chạy lần lượt.
 async function main() {
     if (!fs.existsSync(SCHEMA_FILE)) {
         console.error(`Không tìm thấy file schema: ${SCHEMA_FILE}`);

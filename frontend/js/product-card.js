@@ -4,6 +4,7 @@
 
 const PLACEHOLDER_IMAGE = '/assets/images/products/_placeholder.svg';
 
+// Chọn lớp CSS cho nhãn món (best seller, giảm giá...).
 function productLabelClass(badge) {
     const text = (badge || '').toLowerCase();
     if (text.includes('best')) return 'best';
@@ -11,6 +12,7 @@ function productLabelClass(badge) {
     return 'popular';
 }
 
+// Tạo HTML thẻ món ăn dùng ở trang chủ và thực đơn.
 function renderProductCard(product) {
     const hasSale = product.sale_price != null;
     const image = product.image_url || PLACEHOLDER_IMAGE;
@@ -76,6 +78,7 @@ window.PLACEHOLDER_IMAGE = PLACEHOLDER_IMAGE;
 
 /* ---------- Khách chưa đăng nhập: bấm vào món thì mời đăng nhập ---------- */
 
+// Hiện hộp thoại mời đăng nhập.
 function showLoginPrompt(returnUrl) {
     if (document.querySelector('.login-prompt')) return;
     const next = encodeURIComponent(returnUrl);
@@ -96,10 +99,12 @@ function showLoginPrompt(returnUrl) {
     document.body.appendChild(backdrop);
     backdrop.querySelector('a.btn-primary').focus();
 
+    // Đóng hộp thoại.
     const close = () => {
         backdrop.remove();
         document.removeEventListener('keydown', onKey);
     };
+    // Nhấn Esc để đóng.
     function onKey(event) { if (event.key === 'Escape') close(); }
     document.addEventListener('keydown', onKey);
     backdrop.addEventListener('click', (event) => {

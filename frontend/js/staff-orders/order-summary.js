@@ -9,6 +9,7 @@ const toDate = document.getElementById('toDate');
 // Ngày theo giờ máy, dạng YYYY-MM-DD
 const toInputDate = (d) => d.toLocaleDateString('sv-SE');
 
+// Đặt ngày bắt đầu/kết thúc theo mốc chọn sẵn (hôm nay, 7 ngày...).
 function applyPreset() {
     const today = new Date();
     const start = new Date(today);
@@ -36,6 +37,7 @@ const SUMMARY_LABELS = {
     cancelled: 'Đã hủy'
 };
 
+// Tải số đơn theo trạng thái và doanh thu.
 async function loadSummary() {
     try {
         const result = await Api.get('/staff/orders/summary?' + addRangeParams(new URLSearchParams()));

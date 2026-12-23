@@ -1,5 +1,9 @@
+/**
+ * Truy vấn bảng promotions và tính số tiền giảm của mã giảm giá.
+ */
 const db = require('../config/db');
 
+// Tìm mã đang bật và còn trong thời hạn.
 async function findActiveByCode(code) {
     const [rows] = await db.query(
         `SELECT * FROM promotions
@@ -8,6 +12,7 @@ async function findActiveByCode(code) {
     return rows[0] || null;
 }
 
+// Lấy tất cả mã (cho trang quản trị).
 async function findAll() {
     const [rows] = await db.query('SELECT * FROM promotions ORDER BY is_active DESC, ends_at DESC');
     return rows;
@@ -24,14 +29,17 @@ async function findAvailable() {
     return rows;
 }
 
+// Tăng số lượt đã dùng của mã.
 async function increaseUsage(id, conn = db) {
     await conn.query('UPDATE promotions SET used_count = used_count + 1 WHERE id = ?', [id]);
 }
 
+// Giảm số lượt đã dùng (khi đơn bị hủy).
 async function decreaseUsage(id, conn = db) {
     await conn.query('UPDATE promotions SET used_count = GREATEST(used_count - 1, 0) WHERE id = ?', [id]);
 }
 
+// Thêm mã, trả về id.
 async function create(data) {
     const [result] = await db.query(
         `INSERT INTO promotions (code, description, discount_type, discount_value, min_order,
@@ -43,6 +51,7 @@ async function create(data) {
     return result.insertId;
 }
 
+// Tìm mã theo id.
 async function findById(id) {
     const [rows] = await db.query('SELECT * FROM promotions WHERE id = ? LIMIT 1', [id]);
     return rows[0] || null;
@@ -55,6 +64,7 @@ async function codeExists(code, excludeId = 0) {
     return rows.length > 0;
 }
 
+// Sửa mã.
 async function update(id, data) {
     const [result] = await db.query(
         `UPDATE promotions SET code = ?, description = ?, discount_type = ?, discount_value = ?, min_order = ?,
@@ -64,17 +74,20 @@ async function update(id, data) {
     return result.affectedRows > 0;
 }
 
+// Bật/tắt mã.
 async function setActive(id, isActive) {
     const [result] = await db.query('UPDATE promotions SET is_active = ? WHERE id = ?',
         [isActive ? 1 : 0, id]);
     return result.affectedRows > 0;
 }
 
+// Xóa mã.
 async function remove(id) {
     const [result] = await db.query('DELETE FROM promotions WHERE id = ?', [id]);
     return result.affectedRows > 0;
 }
 
+// Định dạng số tiền kiểu 10.000đ.
 const formatVnd = (value) => `${Number(value).toLocaleString('vi-VN')}đ`;
 
 /**

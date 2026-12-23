@@ -2,6 +2,7 @@
    Khung giao diện: phân trang
    ========================================================= */
 
+// Vẽ nút phân trang và gọi onChange khi chọn trang.
 function renderPagination(container, pagination, onChange) {
     if (!container) return;
     const { page, totalPages } = pagination;
@@ -12,6 +13,7 @@ function renderPagination(container, pagination, onChange) {
     }
 
     const pages = [];
+    // Thêm số trang vào danh sách nếu hợp lệ và chưa có.
     const push = (n) => { if (!pages.includes(n) && n >= 1 && n <= totalPages) pages.push(n); };
     push(1);
     for (let i = page - 1; i <= page + 1; i += 1) push(i);

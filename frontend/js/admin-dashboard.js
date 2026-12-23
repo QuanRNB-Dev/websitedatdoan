@@ -8,6 +8,7 @@ const topProductBody = document.getElementById('topProductBody');
 const fromDate = document.getElementById('fromDate');
 const toDate = document.getElementById('toDate');
 
+// Tải số liệu thống kê theo khoảng thời gian và hiển thị.
 async function load() {
     statGrid.innerHTML = '<p class="loading-text">Đang tải số liệu...</p>';
 

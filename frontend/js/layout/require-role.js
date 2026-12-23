@@ -2,6 +2,7 @@
    Khung giao diện: bảo vệ trang theo vai trò
    ========================================================= */
 
+// Chặn trang nếu chưa đăng nhập hoặc không đúng vai trò.
 async function requireRole(...roles) {
     if (!Auth.isLoggedIn()) {
         Auth.requireLogin();

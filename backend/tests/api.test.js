@@ -30,6 +30,7 @@ test.before(async () => {
 
 test.after(() => server && server.close());
 
+// Gọi API thử nghiệm và trả về { status, body }.
 async function call(method, url, { body, token } = {}) {
     const res = await fetch(baseUrl + url, {
         method,

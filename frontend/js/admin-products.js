@@ -18,6 +18,7 @@ const addButton = document.getElementById('addProductButton');
 let categories = [];
 let currentPage = 1;
 
+// Tải danh mục để dùng trong bộ lọc và form món ăn.
 async function loadCategories() {
     const result = await Api.get('/admin/categories');
     categories = result.data;

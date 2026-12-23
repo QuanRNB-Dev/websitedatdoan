@@ -2,6 +2,7 @@
    Khung giao diện: khu vực tài khoản trên header
    ========================================================= */
 
+// Vẽ khu vực đăng nhập trên header (nút đăng nhập hoặc menu tài khoản).
 function renderAuthArea() {
     const area = document.getElementById('authArea');
     if (!area) return;

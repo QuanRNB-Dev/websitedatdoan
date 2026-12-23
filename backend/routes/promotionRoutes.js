@@ -1,3 +1,6 @@
+/**
+ * Định tuyến /api/promotions: danh sách mã giảm giá khách đang dùng được.
+ */
 const router = require('express').Router();
 const Promotion = require('../models/promotionModel');
 const wrap = require('../utils/asyncHandler');

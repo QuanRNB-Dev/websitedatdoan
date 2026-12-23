@@ -1,6 +1,10 @@
+/**
+ * Tạo và kiểm tra token đăng nhập JWT (HS256) bằng module crypto.
+ */
 const crypto = require('crypto');
 const { getJwtSecret, JWT_EXPIRES_SECONDS } = require('../config/env');
 
+// Mã hóa đối tượng thành chuỗi base64url (một phần của JWT).
 const encode = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
 
 // Tự cài JWT HS256 bằng module crypto có sẵn của Node
@@ -13,6 +17,7 @@ function sign(payload) {
     return `${header}.${body}.${signature}`;
 }
 
+// Kiểm tra chữ ký và hạn dùng của token; hợp lệ trả về payload, ngược lại trả null.
 function verify(token) {
     const parts = String(token).split('.');
     if (parts.length !== 3) return null;

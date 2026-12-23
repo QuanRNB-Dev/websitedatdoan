@@ -14,6 +14,7 @@ const relatedList = document.getElementById('relatedList');
 
 const slug = new URLSearchParams(window.location.search).get('slug');
 
+// Tải chi tiết món theo slug trên URL và hiển thị.
 async function loadProduct() {
     if (!slug) {
         detailContainer.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i>Thiếu thông tin món ăn.</div>';

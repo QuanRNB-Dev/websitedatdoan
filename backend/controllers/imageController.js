@@ -1,3 +1,6 @@
+/**
+ * Xử lý ảnh món ăn: nhận ảnh tải lên (base64) lưu vào CSDL và trả ảnh ra theo id.
+ */
 const ProductImage = require('../models/productImageModel');
 const HttpError = require('../utils/httpError');
 

@@ -5,6 +5,7 @@
 const orderModal = document.getElementById('orderModal');
 const modalContent = document.getElementById('modalContent');
 
+// Mở hộp thoại chi tiết đơn và tải dữ liệu.
 async function openOrderModal(id) {
     modalContent.innerHTML = '<p class="loading-text">Đang tải chi tiết đơn hàng...</p>';
     orderModal.hidden = false;
@@ -22,6 +23,7 @@ async function openOrderModal(id) {
 
         // Nhật ký xử lý: ai đổi trạng thái, lúc nào, ghi chú gì (chỉ ghi thêm, không sửa/xóa)
         const roleLabels = { customer: 'Khách hàng', staff: 'Nhân viên', admin: 'Quản trị viên' };
+        // Hiển thị người đã đổi trạng thái.
         const actor = (entry) => entry.changedById
             ? `<strong>${escapeHtml(entry.changedBy || 'Tài khoản đã xóa')}</strong>
                <span class="text-muted">#${entry.changedById} · ${escapeHtml(roleLabels[entry.changedByRole] || '')}</span>`
@@ -105,6 +107,7 @@ async function openOrderModal(id) {
     }
 }
 
+// Đóng hộp thoại chi tiết đơn.
 function closeModal() {
     orderModal.hidden = true;
 }

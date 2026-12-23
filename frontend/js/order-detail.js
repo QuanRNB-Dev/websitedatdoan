@@ -11,6 +11,7 @@ const orderId = Number(new URLSearchParams(window.location.search).get('id'));
 
 let reviewedProducts = new Set();
 
+// Tải chi tiết đơn theo id trên URL và hiển thị.
 async function load() {
     if (!Number.isInteger(orderId) || orderId <= 0) {
         detailContainer.innerHTML = `<div class="card"><div class="empty-state">

@@ -9,6 +9,7 @@ const STEPS = [
     { key: 'completed', label: 'Hoàn thành' }
 ];
 
+// Vẽ thanh tiến trình trạng thái đơn.
 function renderSteps(status) {
     if (status === 'cancelled') {
         return '<div class="status-steps"><div class="status-step cancelled">Đơn hàng đã bị hủy</div></div>';
@@ -22,6 +23,7 @@ function renderSteps(status) {
     }).join('')}</div>`;
 }
 
+// Vẽ toàn bộ chi tiết đơn hàng.
 function render(order) {
     document.getElementById('breadcrumbCurrent').textContent = order.orderCode;
     document.title = `McDonald's - Đơn ${order.orderCode}`;

@@ -13,6 +13,7 @@ function voucherValue(v) {
     return `Giảm ${formatPrice(v.discountValue)}`;
 }
 
+// Tạo danh sách mã giảm giá khách có thể chọn.
 function renderVoucherList(subtotal) {
     if (!availableVouchers || !availableVouchers.length) return '';
     return `
@@ -37,11 +38,13 @@ function renderVoucherList(subtotal) {
       </div>`;
 }
 
+// Bỏ mã giảm giá đang áp dụng.
 function clearPromotion() {
     promotionCode = '';
     sessionStorage.removeItem('mcd_promo');
 }
 
+// Tải danh sách mã giảm giá đang có (chỉ tải một lần).
 async function loadVouchers() {
     if (availableVouchers !== null) return;
     try {

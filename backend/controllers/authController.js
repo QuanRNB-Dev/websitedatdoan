@@ -1,3 +1,6 @@
+/**
+ * Xử lý API xác thực: đăng ký, đăng nhập, lấy thông tin người dùng, quên/đặt lại/đổi mật khẩu.
+ */
 const crypto = require('crypto');
 const User = require('../models/userModel');
 const HttpError = require('../utils/httpError');
@@ -6,13 +9,16 @@ const { sign } = require('../utils/jwt');
 const { isEmail, isPhone, normalizePhone, normalizeEmail, passwordError } = require('../utils/validators');
 const { NODE_ENV } = require('../config/env');
 
+// Chỉ lấy các trường an toàn của người dùng để trả về (không có mật khẩu).
 const toPublic = (u) => ({
     id: u.id, fullName: u.full_name, email: u.email, phone: u.phone, role: u.role
 });
+// Băm SHA-256 (dùng cho mã đặt lại mật khẩu).
 const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
+// Tạo token đăng nhập chứa id và vai trò người dùng.
 const issueToken = (u) => sign({ sub: u.id, role: u.role });
 
-// POST /api/auth/register
+// POST /api/auth/register - tạo tài khoản mới và đăng nhập luôn
 exports.register = async (req, res) => {
     const { fullName, email, phone, password, confirmPassword } = req.body || {};
 
@@ -72,7 +78,7 @@ exports.login = async (req, res) => {
     });
 };
 
-// GET /api/auth/me
+// GET /api/auth/me - thông tin người đang đăng nhập
 exports.me = async (req, res) => {
     const user = await User.findById(req.user.id);
     if (!user) throw new HttpError(401, 'Phiên đăng nhập không còn hợp lệ');
@@ -105,7 +111,7 @@ exports.forgotPassword = async (req, res) => {
     });
 };
 
-// POST /api/auth/reset-password
+// POST /api/auth/reset-password - đặt mật khẩu mới bằng mã trong liên kết
 exports.resetPassword = async (req, res) => {
     const { token, password, confirmPassword } = req.body || {};
     if (typeof token !== 'string' || !token) throw new HttpError(400, 'Liên kết không hợp lệ');
@@ -121,7 +127,7 @@ exports.resetPassword = async (req, res) => {
     res.json({ success: true, message: 'Đặt lại mật khẩu thành công. Bạn có thể đăng nhập lại.' });
 };
 
-// POST /api/auth/change-password
+// POST /api/auth/change-password - đổi mật khẩu khi đã đăng nhập
 exports.changePassword = async (req, res) => {
     const { currentPassword, newPassword, confirmPassword } = req.body || {};
     const pwError = passwordError(newPassword);

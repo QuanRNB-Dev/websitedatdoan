@@ -1,10 +1,13 @@
+/**
+ * Xử lý API nhân viên: xem/lọc đơn hàng, thống kê số đơn, chuyển trạng thái, hủy đơn, xem thông tin khách.
+ */
 const Order = require('../models/orderModel');
 const User = require('../models/userModel');
 const db = require('../config/db');
 const HttpError = require('../utils/httpError');
 const { serializeOrder } = require('./orderController');
 
-// GET /api/staff/orders
+// GET /api/staff/orders - danh sách đơn có lọc
 exports.listOrders = async (req, res) => {
     const result = await Order.search({
         status: req.query.status || undefined,
@@ -49,7 +52,7 @@ exports.summary = async (req, res) => {
     });
 };
 
-// GET /api/staff/orders/:id
+// GET /api/staff/orders/:id - chi tiết đơn
 exports.orderDetail = async (req, res) => {
     const order = await Order.findById(Number(req.params.id));
     if (!order) throw new HttpError(404, 'Không tìm thấy đơn hàng');
@@ -90,7 +93,7 @@ exports.advanceStatus = async (req, res) => {
     });
 };
 
-// PATCH /api/staff/orders/:id/cancel
+// PATCH /api/staff/orders/:id/cancel - nhân viên hủy đơn
 exports.cancelOrder = async (req, res) => {
     const reason = typeof req.body.reason === 'string' ? req.body.reason.trim() : '';
     if (reason.length < 3) throw new HttpError(400, 'Vui lòng nhập lý do hủy đơn');

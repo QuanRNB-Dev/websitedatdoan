@@ -11,6 +11,7 @@ let promotionCode = sessionStorage.getItem('mcd_promo') || '';
 let addresses = [];
 let cartData = null;
 
+// Khởi tạo trang đặt hàng: bắt đăng nhập, tải giỏ và địa chỉ rồi vẽ trang.
 async function init() {
     if (!Auth.isLoggedIn()) {
         Auth.requireLogin(pageUrl('checkout.html'));

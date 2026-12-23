@@ -1,9 +1,16 @@
+/**
+ * Các hàm kiểm tra và chuẩn hóa dữ liệu đầu vào: email, số điện thoại, mật khẩu, slug.
+ */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^(0|\+84)\d{9}$/;
 
+// Kiểm tra email đúng định dạng.
 const isEmail = (v) => typeof v === 'string' && v.trim().length <= 150 && EMAIL_RE.test(v.trim());
+// Kiểm tra số điện thoại Việt Nam hợp lệ.
 const isPhone = (v) => typeof v === 'string' && PHONE_RE.test(v.replace(/\s/g, ''));
+// Chuẩn hóa số điện thoại: bỏ khoảng trắng, đổi +84 thành 0.
 const normalizePhone = (v) => String(v).replace(/\s/g, '').replace(/^\+84/, '0');
+// Chuẩn hóa email: bỏ khoảng trắng, chuyển chữ thường.
 const normalizeEmail = (v) => String(v).trim().toLowerCase();
 
 // Mật khẩu: tối thiểu 8 ký tự, gồm cả chữ và số

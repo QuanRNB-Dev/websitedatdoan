@@ -1,3 +1,6 @@
+/**
+ * Xử lý API tài khoản người dùng: sửa hồ sơ, quản lý sổ địa chỉ giao hàng, gửi và xem đánh giá món ăn.
+ */
 const Address = require('../models/addressModel');
 const User = require('../models/userModel');
 const Review = require('../models/reviewModel');
@@ -6,6 +9,7 @@ const { isPhone, normalizePhone } = require('../utils/validators');
 
 const MAX_ADDRESSES = 10;
 
+// Kiểm tra dữ liệu địa chỉ gửi lên (tên, SĐT người nhận, địa chỉ, thành phố).
 function validateAddress(body) {
     const { receiverName, receiverPhone, addressLine, city } = body || {};
     if (typeof receiverName !== 'string' || receiverName.trim().length < 2) {
@@ -29,6 +33,7 @@ function validateAddress(body) {
     };
 }
 
+// Đổi bản ghi địa chỉ trong CSDL sang dạng JSON trả về giao diện.
 const serializeAddress = (a) => ({
     id: a.id,
     receiverName: a.receiver_name,
@@ -41,7 +46,7 @@ const serializeAddress = (a) => ({
     fullAddress: [a.address_line, a.ward, a.district, a.city].filter(Boolean).join(', ')
 });
 
-// PUT /api/account/profile
+// PUT /api/account/profile - sửa họ tên, email, số điện thoại
 exports.updateProfile = async (req, res) => {
     const { fullName, phone } = req.body || {};
     if (typeof fullName !== 'string' || fullName.trim().length < 2) {
@@ -65,13 +70,13 @@ exports.updateProfile = async (req, res) => {
     });
 };
 
-// GET /api/account/addresses
+// GET /api/account/addresses - lấy sổ địa chỉ
 exports.listAddresses = async (req, res) => {
     const items = await Address.findByUser(req.user.id);
     res.json({ success: true, data: items.map(serializeAddress) });
 };
 
-// POST /api/account/addresses
+// POST /api/account/addresses - thêm địa chỉ mới
 exports.createAddress = async (req, res) => {
     const count = await Address.countByUser(req.user.id);
     if (count >= MAX_ADDRESSES) {
@@ -85,7 +90,7 @@ exports.createAddress = async (req, res) => {
     res.status(201).json({ success: true, message: 'Đã thêm địa chỉ', data: serializeAddress(address) });
 };
 
-// PUT /api/account/addresses/:id
+// PUT /api/account/addresses/:id - sửa địa chỉ
 exports.updateAddress = async (req, res) => {
     const data = validateAddress(req.body);
     const ok = await Address.update(Number(req.params.id), req.user.id, data);
@@ -95,14 +100,14 @@ exports.updateAddress = async (req, res) => {
     res.json({ success: true, message: 'Đã cập nhật địa chỉ', data: serializeAddress(address) });
 };
 
-// PATCH /api/account/addresses/:id/default
+// PATCH /api/account/addresses/:id/default - đặt địa chỉ mặc định
 exports.setDefaultAddress = async (req, res) => {
     const ok = await Address.setDefault(Number(req.params.id), req.user.id);
     if (!ok) throw new HttpError(404, 'Không tìm thấy địa chỉ');
     res.json({ success: true, message: 'Đã đặt làm địa chỉ mặc định' });
 };
 
-// DELETE /api/account/addresses/:id
+// DELETE /api/account/addresses/:id - xóa địa chỉ
 exports.deleteAddress = async (req, res) => {
     const ok = await Address.remove(Number(req.params.id), req.user.id);
     if (!ok) throw new HttpError(404, 'Không tìm thấy địa chỉ');

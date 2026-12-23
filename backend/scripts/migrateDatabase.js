@@ -8,6 +8,7 @@
 const mysql = require('mysql2/promise');
 const { DB } = require('../config/env');
 
+// Kiểm tra bảng đã có cột chưa.
 async function columnExists(conn, table, column) {
     const [rows] = await conn.query(
         `SELECT 1 FROM information_schema.COLUMNS
@@ -15,6 +16,7 @@ async function columnExists(conn, table, column) {
     return rows.length > 0;
 }
 
+// Kiểm tra bảng đã có chỉ mục chưa.
 async function indexExists(conn, table, index) {
     const [rows] = await conn.query(
         `SELECT 1 FROM information_schema.STATISTICS
@@ -22,6 +24,7 @@ async function indexExists(conn, table, index) {
     return rows.length > 0;
 }
 
+// Kiểm tra bảng đã tồn tại chưa.
 async function tableExists(conn, table) {
     const [rows] = await conn.query(
         `SELECT 1 FROM information_schema.TABLES
@@ -107,6 +110,7 @@ const STEPS = [
     }
 ];
 
+// Chạy lần lượt các bước nâng cấp còn thiếu.
 async function main() {
     let conn;
     try {

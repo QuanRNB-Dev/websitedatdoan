@@ -30,6 +30,7 @@ async function advanceOrder(id) {
     }
 }
 
+// Tải danh sách đơn theo bộ lọc và trang.
 async function loadOrders(page = 1) {
     currentPage = page;
     tableBody.innerHTML = '<tr><td colspan="8" class="loading-text">Đang tải đơn hàng...</td></tr>';
@@ -88,6 +89,7 @@ async function loadOrders(page = 1) {
     }
 }
 
+// Gắn sự kiện xem, chuyển trạng thái, hủy cho từng dòng.
 function bindRowActions() {
     tableBody.querySelectorAll('button[data-view]').forEach((button) => {
         button.addEventListener('click', () => openOrderModal(Number(button.dataset.view)));

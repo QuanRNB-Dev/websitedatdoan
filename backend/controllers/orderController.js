@@ -1,3 +1,6 @@
+/**
+ * Xử lý API đơn hàng phía khách: đặt hàng, xem danh sách/chi tiết, hủy đơn, xác nhận đã nhận.
+ */
 const Order = require('../models/orderModel');
 const { getLines: getCartLines } = require('./cartController');
 const Store = require('../models/storeModel');
@@ -8,6 +11,7 @@ const { isPhone, normalizePhone } = require('../utils/validators');
 
 const PAYMENT_METHODS = ['cod', 'ewallet', 'card'];
 
+// Gom đơn hàng, các món, lịch sử trạng thái và thanh toán thành một đối tượng trả về giao diện.
 function serializeOrder(order, items, history, payment) {
     return {
         id: order.id,
@@ -180,7 +184,7 @@ exports.listMine = async (req, res) => {
     });
 };
 
-// GET /api/orders/:id
+// GET /api/orders/:id - chi tiết một đơn của khách
 exports.detail = async (req, res) => {
     const order = await Order.findById(Number(req.params.id));
     if (!order) throw new HttpError(404, 'Không tìm thấy đơn hàng');

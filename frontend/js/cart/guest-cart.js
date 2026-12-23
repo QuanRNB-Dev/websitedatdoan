@@ -5,6 +5,7 @@
 const GUEST_CART_KEY = 'mcd_guest_cart';
 
 const GuestCart = {
+    // Đọc giỏ tạm từ localStorage.
     read() {
         try {
             const raw = localStorage.getItem(GUEST_CART_KEY);
@@ -15,6 +16,7 @@ const GuestCart = {
         }
     },
 
+    // Ghi giỏ tạm vào localStorage (tối đa 50 dòng).
     write(items) {
         localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items.slice(0, 50)));
     },
@@ -24,6 +26,7 @@ const GuestCart = {
         return items.find((i) => i.productId === productId && (i.optionsKey || '') === optionsKey);
     },
 
+    // Thêm món vào giỏ tạm, cùng món + tùy chọn thì cộng dồn.
     add(product, quantity = 1, chosen = null) {
         const items = this.read();
         const optionsKey = chosen ? chosen.key : '';
@@ -55,6 +58,7 @@ const GuestCart = {
         return items;
     },
 
+    // Đổi số lượng một dòng; số lượng <= 0 thì xóa dòng.
     setQuantity(productId, quantity, optionsKey = '') {
         let items = this.read();
         if (quantity <= 0) {
@@ -67,14 +71,17 @@ const GuestCart = {
         return items;
     },
 
+    // Xóa một dòng khỏi giỏ tạm.
     remove(productId, optionsKey = '') {
         return this.setQuantity(productId, 0, optionsKey);
     },
 
+    // Xóa toàn bộ giỏ tạm.
     clear() {
         localStorage.removeItem(GUEST_CART_KEY);
     },
 
+    // Đếm tổng số món trong giỏ tạm.
     count() {
         return this.read().reduce((sum, i) => sum + i.quantity, 0);
     },

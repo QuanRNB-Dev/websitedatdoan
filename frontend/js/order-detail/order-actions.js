@@ -2,6 +2,7 @@
    Chi tiết đơn hàng: hủy đơn, nhận hàng và các nút bấm
    ========================================================= */
 
+// Gắn sự kiện hủy đơn, xác nhận đã nhận, đánh giá món.
 function bindActions(order) {
     const cancelButton = document.getElementById('cancelButton');
     if (cancelButton) {

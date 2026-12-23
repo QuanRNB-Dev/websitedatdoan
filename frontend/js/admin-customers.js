@@ -12,6 +12,7 @@ const resetFilter = document.getElementById('resetFilter');
 const ROLE_LABELS = { customer: 'Khách hàng', staff: 'Nhân viên', admin: 'Quản trị viên' };
 let currentPage = 1;
 
+// Tải danh sách tài khoản theo trang và vẽ bảng.
 async function load(page = 1) {
     currentPage = page;
     tableBody.innerHTML = '<tr><td colspan="7" class="loading-text">Đang tải...</td></tr>';
@@ -63,6 +64,7 @@ async function load(page = 1) {
     }
 }
 
+// Gắn sự kiện đổi vai trò, khóa/mở khóa cho từng dòng.
 function bindActions() {
     tableBody.querySelectorAll('select[data-role]').forEach((select) => {
         const previous = select.value;

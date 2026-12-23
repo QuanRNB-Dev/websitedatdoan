@@ -1,3 +1,6 @@
+/**
+ * Truy vấn bảng products: tìm, lọc, thêm, sửa, ẩn/hiện, xóa món ăn.
+ */
 const db = require('../config/db');
 
 // Giá hiển thị = sale_price nếu có khuyến mãi, ngược lại là price
@@ -57,6 +60,7 @@ async function search(options = {}) {
     return { items: rows, total, page: Math.max(Number(page) || 1, 1), limit: safeLimit };
 }
 
+// Tìm món theo slug.
 async function findBySlug(slug) {
     const [rows] = await db.query(
         `SELECT ${SELECT_FIELDS} FROM products p JOIN categories c ON c.id = p.category_id
@@ -64,6 +68,7 @@ async function findBySlug(slug) {
     return rows[0] || null;
 }
 
+// Tìm món theo id.
 async function findById(id) {
     const [rows] = await db.query(
         `SELECT ${SELECT_FIELDS} FROM products p JOIN categories c ON c.id = p.category_id
@@ -89,6 +94,7 @@ async function findRelated(productId, categoryId, limit = 4) {
     return rows;
 }
 
+// Thêm món, trả về id.
 async function create(data) {
     const [result] = await db.query(
         `INSERT INTO products
@@ -99,6 +105,7 @@ async function create(data) {
     return result.insertId;
 }
 
+// Sửa món.
 async function update(id, data) {
     const [result] = await db.query(
         `UPDATE products SET category_id = ?, name = ?, slug = ?, description = ?, ingredients = ?,
@@ -108,17 +115,20 @@ async function update(id, data) {
     return result.affectedRows > 0;
 }
 
+// Bật/tắt trạng thái đang bán.
 async function setAvailability(id, isAvailable) {
     const [result] = await db.query('UPDATE products SET is_available = ? WHERE id = ?',
         [isAvailable ? 1 : 0, id]);
     return result.affectedRows > 0;
 }
 
+// Xóa món.
 async function remove(id) {
     const [result] = await db.query('DELETE FROM products WHERE id = ?', [id]);
     return result.affectedRows > 0;
 }
 
+// Kiểm tra slug đã bị món khác dùng chưa.
 async function slugExists(slug, exceptId = null) {
     const [rows] = await db.query(
         'SELECT id FROM products WHERE slug = ? AND id <> ? LIMIT 1', [slug, exceptId || 0]);

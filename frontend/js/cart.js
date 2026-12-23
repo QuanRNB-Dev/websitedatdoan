@@ -23,6 +23,7 @@ const Cart = {
         }
     },
 
+    // Lấy giỏ hàng: từ máy chủ nếu đã đăng nhập, từ localStorage nếu chưa.
     async get(promotionCode) {
         if (!Auth.isLoggedIn()) {
             let fee = 0;
@@ -51,6 +52,7 @@ const Cart = {
         return result.data;
     },
 
+    // Đổi số lượng một món trong giỏ.
     async setQuantity(productId, quantity, optionsKey = '') {
         if (!Auth.isLoggedIn()) {
             GuestCart.setQuantity(productId, quantity, optionsKey);
@@ -63,6 +65,7 @@ const Cart = {
         return result.data;
     },
 
+    // Xóa một món khỏi giỏ.
     async remove(productId, optionsKey = '') {
         if (!Auth.isLoggedIn()) {
             GuestCart.remove(productId, optionsKey);
@@ -75,6 +78,7 @@ const Cart = {
         return result.data;
     },
 
+    // Xóa toàn bộ giỏ.
     async clear() {
         if (!Auth.isLoggedIn()) {
             GuestCart.clear();

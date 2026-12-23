@@ -1,3 +1,6 @@
+/**
+ * Tạo pool kết nối MySQL dùng chung cho toàn bộ model.
+ */
 const mysql = require('mysql2/promise');
 const { DB } = require('./env');
 

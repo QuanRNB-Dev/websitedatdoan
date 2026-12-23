@@ -2,11 +2,13 @@
    Chi tiết món: hiển thị thông tin và đánh giá
    ========================================================= */
 
+// Tạo chuỗi sao (★☆) theo điểm.
 function renderStars(value) {
     const rounded = Math.round(value || 0);
     return '★'.repeat(rounded) + '☆'.repeat(5 - rounded);
 }
 
+// Vẽ chi tiết món ăn.
 function renderDetail(product) {
     const hasSale = product.sale_price != null;
     const image = product.image_url || PLACEHOLDER_IMAGE;
@@ -68,6 +70,7 @@ function renderDetail(product) {
     </div>`;
 }
 
+// Vẽ danh sách đánh giá.
 function renderReviews(reviews) {
     if (!reviews.length) {
         reviewList.innerHTML = '<p class="text-muted">Chưa có đánh giá nào cho món ăn này.</p>';

@@ -129,6 +129,33 @@ SCRIPT_PARTS = {
 }
 
 
+# Ghi chú chức năng từng trang, được chèn vào đầu file HTML sinh ra.
+PAGE_NOTES = {
+    "menu": "Trang thực đơn: lọc theo danh mục, giá, từ khóa và phân trang danh sách món.",
+    "product": "Trang chi tiết món: ảnh, giá, tùy chọn, số lượng, thêm vào giỏ, đánh giá và món liên quan.",
+    "cart": "Trang giỏ hàng: sửa số lượng, xóa món, chọn/nhập mã giảm giá, xem tổng tiền.",
+    "checkout": "Trang đặt hàng: chọn địa chỉ giao, phương thức thanh toán, ghi chú và xác nhận đặt.",
+    "order-success": "Trang đặt hàng thành công: thông tin đơn vừa đặt và nút thanh toán VNPAY.",
+    "orders": "Trang đơn hàng của tôi: danh sách đơn đã đặt và trạng thái.",
+    "order-detail": "Trang chi tiết đơn hàng: tiến trình, món, tiền, hủy đơn, xác nhận đã nhận, đánh giá món.",
+    "account": "Trang tài khoản: sửa hồ sơ, đổi mật khẩu, quản lý sổ địa chỉ.",
+    "contact": "Trang liên hệ: thông tin cửa hàng và form gửi liên hệ.",
+    "reset-password": "Trang đặt lại mật khẩu: nhập mật khẩu mới từ liên kết quên mật khẩu.",
+    "staff/orders": "Trang nhân viên: thống kê và xử lý đơn hàng (lọc, xem chi tiết, chuyển trạng thái, hủy).",
+    "admin/dashboard": "Trang quản trị - bảng điều khiển: thống kê doanh thu, đơn hàng theo khoảng thời gian.",
+    "admin/products": "Trang quản trị - món ăn: thêm, sửa, ẩn/hiện, xóa món, tải ảnh, định lượng nguyên liệu.",
+    "admin/categories": "Trang quản trị - danh mục: thêm, sửa, ẩn/hiện, xóa danh mục món.",
+    "admin/customers": "Trang quản trị - tài khoản: tìm kiếm, đổi vai trò, khóa/mở khóa tài khoản.",
+    "admin/promotions": "Trang quản trị - mã giảm giá: thêm, sửa, bật/tắt, xóa mã.",
+    "admin/store": "Trang quản trị - cửa hàng: sửa thông tin, giờ mở cửa, phí giao, mở/đóng nhận đơn.",
+}
+
+
+def add_note(html, name):
+    """Chèn dòng ghi chú chức năng trang ngay sau <!doctype html>."""
+    return html.replace("<!doctype html>\n", f"<!doctype html>\n<!-- {PAGE_NOTES[name]} -->\n", 1)
+
+
 def with_parts(scripts):
     """Chèn các phần đã tách vào trước file chính tương ứng."""
     result = []
@@ -167,7 +194,7 @@ def build(name, title, body, scripts, active=""):
         + TAIL.format(scripts=script_tags)
     )
 
-    html = relative_links(html, name)
+    html = add_note(relative_links(html, name), name)
     path = PAGES / f"{name}.html"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(html, encoding="utf-8")
@@ -247,7 +274,7 @@ def build_admin(name, title, body, scripts, active):
   </body>
 </html>
 """
-    html = relative_links(html, name)
+    html = add_note(relative_links(html, name), name)
     path = PAGES / f"{name}.html"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(html, encoding="utf-8")
