@@ -4,6 +4,142 @@ Danh sách các file trong dự án và chức năng của từng file. Chi ti�
 
 ---
 
+## 0. Tổng quan: vai trò của frontend, backend, database
+
+Dự án chia làm 3 phần, mỗi phần một nhiệm vụ:
+
+| Phần | Thư mục | Công nghệ | Nhiệm vụ |
+|---|---|---|---|
+| Frontend (giao diện) | `frontend/` | HTML, CSS, JavaScript thuần | Hiển thị trang cho người dùng, nhận thao tác (bấm nút, điền form), gọi API backend và vẽ kết quả lên trang |
+| Backend (máy chủ) | `backend/` | Node.js + Express | Nhận yêu cầu từ frontend, kiểm tra dữ liệu và quyền, xử lý nghiệp vụ (tính tiền, đặt đơn, thanh toán...), đọc/ghi database, trả kết quả JSON |
+| Database (cơ sở dữ liệu) | `database/` | MySQL | Lưu trữ lâu dài mọi dữ liệu: tài khoản, món ăn, giỏ hàng, đơn hàng, thanh toán, mã giảm giá, đánh giá, cửa hàng |
+
+### 0.1 Chức năng cụ thể của frontend
+
+- **Hiển thị:** trang chủ, thực đơn, chi tiết món, giỏ hàng, đặt hàng, đơn hàng, tài khoản, trang nhân viên, trang quản trị.
+- **Kiểm tra form trước khi gửi:** email, số điện thoại, mật khẩu, địa chỉ... (backend vẫn kiểm tra lại).
+- **Lưu trạng thái đăng nhập:** token JWT và thông tin người dùng trong `localStorage`/`sessionStorage` (`frontend/js/api.js`, đối tượng `Auth`).
+- **Giỏ hàng khi chưa đăng nhập:** lưu trong `localStorage` (`frontend/js/cart/guest-cart.js`). Khi đăng nhập, giỏ này được gộp vào giỏ trên máy chủ.
+- **Chặn trang theo vai trò:** trang nhân viên và quản trị bắt đăng nhập đúng vai trò (`frontend/js/layout/require-role.js`).
+- **Gọi API:** mọi trang gọi backend qua `Api.get/post/put/patch/delete` trong `frontend/js/api.js`.
+
+Frontend **không** tự tính giá cuối cùng hay quyết định quyền: mọi thứ quan trọng đều do backend kiểm tra lại.
+
+### 0.2 Chức năng cụ thể của backend
+
+- **Xác thực và phân quyền:** đăng ký, đăng nhập, băm mật khẩu (scrypt), tạo và kiểm tra token JWT; 3 vai trò `customer` (khách), `staff` (nhân viên), `admin` (quản trị) (`backend/middleware/auth.js`).
+- **Kiểm tra dữ liệu đầu vào:** mọi dữ liệu gửi lên đều được kiểm tra lại (`backend/utils/validators.js` và các hàm `validate...` trong controller).
+- **Thực đơn:** tìm kiếm, lọc theo danh mục và giá, phân trang, món nổi bật, món liên quan, tùy chọn món.
+- **Giỏ hàng:** thêm/sửa/xóa món, tính đơn giá kèm tùy chọn, phí giao hàng, áp mã giảm giá, tổng tiền.
+- **Đặt hàng:** tạo đơn từ giỏ hàng, lưu món trong đơn, ghi lịch sử trạng thái. Trạng thái đơn đi theo thứ tự: chờ xác nhận (`pending`) → đang chế biến (`preparing`) → đang giao (`delivering`) → hoàn thành (`completed`). Chỉ hủy được khi đơn còn `pending` hoặc `preparing`.
+- **Thanh toán:** thanh toán khi nhận hàng, VNPAY (tạo link, kiểm tra chữ ký kết quả), thanh toán giả lập khi chạy thử.
+- **Nhân viên:** xem, lọc đơn, thống kê số đơn theo thời gian, chuyển trạng thái, hủy đơn.
+- **Quản trị:** thống kê doanh thu; quản lý món ăn, ảnh món, nguyên liệu và định lượng, danh mục, tài khoản (khóa, đổi vai trò), thông tin cửa hàng (mở/đóng nhận đơn), mã giảm giá.
+- **Phục vụ giao diện:** backend phục vụ luôn thư mục `frontend/`, nên frontend và backend chạy chung một địa chỉ.
+
+Cấu trúc xử lý một yêu cầu trong backend:
+
+```
+routes/     nhận đường dẫn API, gắn middleware kiểm tra đăng nhập/quyền
+  -> controllers/  kiểm tra dữ liệu, xử lý nghiệp vụ, trả JSON
+    -> models/     chạy câu lệnh SQL với database
+```
+
+### 0.3 Chức năng cụ thể của database
+
+- Lưu toàn bộ dữ liệu của website trong 16 bảng MySQL (chi tiết ở mục 2.1).
+- Bảo đảm dữ liệu đúng: email và số điện thoại không trùng, khóa ngoại liên kết giữa các bảng (đơn hàng thuộc người dùng, món thuộc danh mục...).
+- Đơn hàng lưu lại tên, giá, ảnh món tại thời điểm đặt (`order_items`), nên sửa hoặc xóa món sau này không làm sai đơn cũ.
+- Tạo bảng bằng `npm run db:init`, nạp dữ liệu bằng `npm run db:seed`, nâng cấp CSDL cũ bằng `npm run db:migrate` (chạy trong thư mục `backend/`).
+
+### 0.4 Frontend liên kết với backend như thế nào
+
+1. **Frontend gửi yêu cầu:** `frontend/js/api.js`, hàm `request()` gọi `fetch('/api' + đường dẫn)`. Nếu đã đăng nhập, hàm gắn token vào header `Authorization: Bearer <token>`.
+2. **Backend nhận yêu cầu:** `backend/server.js` gắn từng nhóm đường dẫn `/api/...` vào file trong `backend/routes/`.
+3. **Backend xử lý:** route gọi hàm trong `backend/controllers/`, controller gọi `backend/models/`.
+4. **Backend với database:** model dùng pool kết nối trong `backend/config/db.js` để chạy SQL. Thông tin kết nối lấy từ file `backend/.env`.
+5. **Trả kết quả:** backend trả JSON dạng `{ success, message, data }`, frontend đọc và vẽ lên trang.
+
+Ví dụ luồng đăng nhập:
+
+```
+login.html + login.js
+  -> Api.post('/auth/login')            (frontend/js/api.js)
+  -> POST /api/auth/login               (backend/server.js)
+  -> routes/authRoutes.js
+  -> controllers/authController.login   (kiểm tra tài khoản, mật khẩu, tạo token)
+  -> models/userModel.findByAccount
+  -> bảng users trong MySQL
+```
+
+### 0.5 Chức năng từng thư mục
+
+```
+website đặt đồ ăn 1/
+├── backend/                 Máy chủ Node.js + Express
+│   ├── config/              Cấu hình: biến môi trường, kết nối MySQL, tùy chọn món
+│   ├── middleware/          Kiểm tra trước khi vào controller: đăng nhập, quyền, xử lý lỗi
+│   ├── routes/              Khai báo đường dẫn API và chỉ tới hàm controller xử lý
+│   ├── controllers/         Xử lý nghiệp vụ của từng API
+│   ├── models/              Chạy câu lệnh SQL với database
+│   ├── utils/               Hàm tiện ích dùng chung: JWT, mật khẩu, kiểm tra dữ liệu, VNPAY
+│   ├── scripts/             Lệnh quản lý database: tạo bảng, nạp dữ liệu, nâng cấp, tạo admin
+│   └── tests/               Kiểm thử tự động (npm test)
+├── database/                Cơ sở dữ liệu
+│   └── seed/                Dữ liệu ban đầu để nạp vào database
+│       ├── sample/          Dữ liệu mẫu để chạy thử
+│       └── real/            Dữ liệu thật của cửa hàng
+├── frontend/                Giao diện người dùng
+│   ├── pages/               Các trang HTML
+│   │   ├── staff/           Trang dành cho nhân viên
+│   │   └── admin/           Trang dành cho quản trị viên
+│   ├── js/                  Code JavaScript: gọi API và vẽ dữ liệu lên trang
+│   │   ├── layout/          Phần dùng chung cho mọi trang: header, footer, phân trang, hộp thoại
+│   │   ├── cart/            Xử lý giỏ hàng dùng chung (giỏ tạm, tùy chọn món)
+│   │   ├── product/         Các phần của trang chi tiết món
+│   │   ├── cart-page/       Các phần của trang giỏ hàng
+│   │   ├── checkout/        Các phần của trang đặt hàng
+│   │   ├── order-detail/    Các phần của trang chi tiết đơn
+│   │   ├── account/         Các phần của trang tài khoản
+│   │   ├── staff-orders/    Các phần của trang nhân viên xử lý đơn
+│   │   └── admin-products/  Các phần của trang quản trị món ăn
+│   ├── css/                 Giao diện (màu sắc, bố cục, kích thước)
+│   │   ├── main/            Khung trang và trang chủ
+│   │   ├── components/      Thành phần dùng chung: nút, form, bảng, hộp thoại...
+│   │   ├── login/           Trang đăng nhập
+│   │   ├── register/        Trang đăng ký
+│   │   └── forpass/         Trang quên mật khẩu
+│   └── assets/              Tài nguyên tĩnh
+│       ├── images/          Logo, banner, ảnh nền
+│       │   └── products/    Ảnh minh họa món ăn
+│       └── icons/           Biểu tượng
+└── tham-khao/               Thiết kế ban đầu để tham khảo, không dùng khi chạy
+```
+
+Chi tiết từng thư mục backend:
+
+| Thư mục | Dùng để làm gì | Ví dụ |
+|---|---|---|
+| `config/` | Chứa cấu hình dùng chung cho cả máy chủ. Đổi cổng, thông tin database, khóa bí mật thì sửa file `.env`, không sửa code | `db.js` tạo kết nối MySQL |
+| `middleware/` | Chứa các hàm chạy **trước** controller để kiểm tra yêu cầu. Không đạt thì trả lỗi ngay, không vào controller | `requireAuth` chặn người chưa đăng nhập, `requireRole('admin')` chỉ cho admin |
+| `routes/` | Như "bảng chỉ đường": mỗi dòng nối một đường dẫn + phương thức (GET, POST...) tới một hàm controller. Không chứa xử lý nghiệp vụ | `router.post('/login', wrap(controller.login))` nghĩa là `POST /api/auth/login` do `authController.login` xử lý |
+| `controllers/` | Nơi xử lý chính của mỗi API: đọc dữ liệu gửi lên, kiểm tra, tính toán, gọi model, trả JSON về frontend | `cartController.buildCart` tính tạm tính, phí giao, giảm giá, tổng tiền |
+| `models/` | Chỉ làm việc với database: mỗi hàm là một câu lệnh SQL. Controller gọi model, không viết SQL trực tiếp | `userModel.findByAccount` tìm tài khoản theo email hoặc SĐT |
+| `utils/` | Hàm nhỏ dùng ở nhiều nơi, không thuộc riêng API nào | `password.js` băm mật khẩu |
+| `scripts/` | Chạy bằng tay qua `npm run ...`, không chạy khi website hoạt động | `npm run db:init` tạo bảng |
+| `tests/` | Kiểm tra code chạy đúng, dùng database giả nên không cần MySQL | `npm test` |
+
+Chi tiết từng thư mục frontend:
+
+| Thư mục | Dùng để làm gì |
+|---|---|
+| `pages/` | Khung HTML của từng trang: bố cục, ô nhập, nút. Dữ liệu (món, đơn hàng...) do JavaScript điền vào sau |
+| `js/` | Mỗi trang có một file JS chính cùng tên (`menu.html` dùng `menu.js`). Trang lớn được tách nhỏ vào thư mục cùng tên (`product.js` + thư mục `product/`); các phần trong thư mục được nạp trước file chính |
+| `css/` | Mỗi trang lớn có một file CSS chính (`login.css`) nạp các phần nhỏ trong thư mục cùng tên (`login/`) |
+| `assets/` | Ảnh và biểu tượng dùng trên giao diện |
+
+---
+
 ## 1. Thư mục gốc
 
 | File | Chức năng |
@@ -21,6 +157,27 @@ Danh sách các file trong dự án và chức năng của từng file. Chi ti�
 | `schema.sql` | Tạo các bảng: người dùng, danh mục, món ăn, ảnh, nguyên liệu, định lượng, giỏ hàng, đơn hàng, thanh toán, mã giảm giá, đánh giá, cửa hàng, sổ địa chỉ (16 bảng) |
 | `seed/sample/*.json` | Dữ liệu mẫu (danh mục, món, mã giảm giá, người dùng, cửa hàng) |
 | `seed/real/*.json` | Dữ liệu thật, cùng cấu trúc với dữ liệu mẫu |
+
+### 2.1 Các bảng trong database
+
+| Bảng | Lưu gì | Dùng cho chức năng |
+|---|---|---|
+| `users` | Tài khoản: họ tên, email, SĐT, mật khẩu đã băm, vai trò, trạng thái khóa, mã đặt lại mật khẩu | Đăng ký, đăng nhập, phân quyền, quên mật khẩu, quản trị tài khoản |
+| `addresses` | Sổ địa chỉ giao hàng của từng người dùng, địa chỉ mặc định | Trang tài khoản, chọn địa chỉ khi đặt hàng |
+| `categories` | Danh mục món: tên, slug, biểu tượng, thứ tự, ẩn/hiện | Lọc thực đơn, quản trị danh mục |
+| `products` | Món ăn: tên, mô tả, giá, giá khuyến mãi, ảnh, nhãn, đang bán hay không | Thực đơn, chi tiết món, quản trị món |
+| `product_images` | Ảnh món tải lên (dữ liệu nhị phân) | Ảnh món do quản trị viên tải lên |
+| `ingredients` | Nguyên liệu và đơn vị tính | Quản trị định lượng |
+| `product_ingredients` | Định lượng: mỗi món dùng bao nhiêu của nguyên liệu nào | Quản trị định lượng |
+| `carts` | Giỏ hàng của mỗi người dùng (mỗi người một giỏ) | Giỏ hàng |
+| `cart_items` | Món trong giỏ: số lượng, tùy chọn đã chọn | Giỏ hàng |
+| `promotions` | Mã giảm giá: loại giảm (phần trăm, số tiền, miễn phí giao), giá trị, đơn tối thiểu, thời hạn, số lượt dùng | Áp mã ở giỏ hàng, quản trị mã giảm giá |
+| `orders` | Đơn hàng: mã đơn, người nhận, địa chỉ, tạm tính, phí giao, giảm giá, tổng tiền, phương thức và trạng thái thanh toán, trạng thái đơn | Đặt hàng, theo dõi đơn, nhân viên xử lý, thống kê |
+| `order_items` | Món trong đơn: tên, ảnh, tùy chọn, đơn giá, số lượng tại thời điểm đặt | Chi tiết đơn |
+| `order_status_history` | Lịch sử đổi trạng thái đơn: trạng thái, ai đổi, ghi chú, thời gian | Tiến trình đơn, nhân viên xem ai đã xử lý |
+| `payments` | Các lần thanh toán: phương thức, số tiền, trạng thái, mã giao dịch | Thanh toán VNPAY, giả lập |
+| `reviews` | Đánh giá món: số sao, nhận xét, thuộc đơn nào | Đánh giá sau khi nhận hàng, hiện ở chi tiết món |
+| `store_info` | Thông tin cửa hàng (chỉ 1 dòng): tên, địa chỉ, SĐT, giờ mở/đóng, phí giao, đang nhận đơn hay không | Footer, trang liên hệ, phí giao, quản trị cửa hàng |
 
 ## 3. Máy chủ (`backend/`)
 
